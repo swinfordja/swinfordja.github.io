@@ -205,6 +205,24 @@
     .card::after { content: "●"; color: #60bb31; font-size: 0.65rem; }
     .card:hover { background: linear-gradient(180deg, #efffcf, #9ce66a); }
 
+    /* A quick, springy bubble bounce for anything the visitor clicks. */
+    .bubble-bounce {
+      animation: bubble-bounce 560ms cubic-bezier(0.28, 1.65, 0.55, 1) both;
+      transform-origin: center;
+    }
+
+    @keyframes bubble-bounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.13, 0.88); }
+      62% { transform: scale(0.92, 1.12); }
+      82% { transform: scale(1.04, 0.97); }
+      100% { transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bubble-bounce { animation-duration: 1ms; }
+    }
+
     footer {
       display: flex;
       justify-content: space-between;
@@ -268,5 +286,18 @@
       <span>Connected to nature &amp; the future</span>
     </footer>
   </div>
+
+  <script>
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("a, .logo, .hero, .panel, h1, h2, p, .eyebrow, .bubble, footer span");
+      if (!target) return;
+
+      // Restart the animation on rapid repeated clicks as well.
+      target.classList.remove("bubble-bounce");
+      void target.offsetWidth;
+      target.classList.add("bubble-bounce");
+      target.addEventListener("animationend", () => target.classList.remove("bubble-bounce"), { once: true });
+    });
+  </script>
 </body>
 </html>

@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>swinfordja // Retro Portfolio</title>
+  <title>swinfordja // Frutiger Aero</title>
   <style>
     :root {
-      --ink: #180a36;
-      --cream: #fff3d2;
-      --pink: #ff7ac8;
-      --orange: #ff9f43;
-      --cyan: #55e6d0;
-      --yellow: #ffe66d;
+      --sky: #65bfff;
+      --deep-sky: #0878d1;
+      --aqua: #a7efff;
+      --lime: #91dd43;
+      --navy: #174b76;
     }
 
     * { box-sizing: border-box; }
@@ -19,194 +18,254 @@
     body {
       margin: 0;
       min-height: 100vh;
-      color: var(--ink);
+      color: var(--navy);
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
       background:
-        linear-gradient(rgba(24, 10, 54, 0.08) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(24, 10, 54, 0.08) 1px, transparent 1px),
-        var(--cream);
-      background-size: 24px 24px;
-      font-family: "Courier New", Courier, monospace;
+        radial-gradient(circle at 15% 85%, rgba(126, 211, 33, 0.95) 0 8%, transparent 8.2%),
+        radial-gradient(circle at 82% 88%, rgba(82, 190, 38, 0.95) 0 12%, transparent 12.2%),
+        linear-gradient(135deg, transparent 0 65%, rgba(255, 255, 255, 0.22) 65% 66%, transparent 66%),
+        linear-gradient(180deg, #45b8ff 0%, #9ae0ff 54%, #dff5e3 54%, #79c94d 100%);
+      background-attachment: fixed;
     }
 
-    .shell {
-      width: min(1120px, calc(100% - 32px));
-      margin: 24px auto;
-      border: 4px solid var(--ink);
-      box-shadow: 12px 12px 0 var(--ink);
-      background: var(--cream);
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.3;
+      background-image:
+        radial-gradient(circle, white 1.5px, transparent 2px),
+        radial-gradient(circle, white 1px, transparent 1.5px);
+      background-size: 70px 70px, 43px 43px;
+      background-position: 0 0, 21px 16px;
+    }
+
+    .page {
+      position: relative;
+      width: min(1100px, calc(100% - 32px));
+      margin: 28px auto;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow: 0 18px 50px rgba(15, 92, 143, 0.28), inset 0 1px 0 white, inset 0 -1px 0 rgba(21, 126, 180, 0.25);
+      backdrop-filter: blur(16px);
     }
 
     header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 20px;
-      padding: 18px 24px;
-      border-bottom: 4px solid var(--ink);
-      background: var(--pink);
+      padding: 16px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(181,236,255,0.72));
     }
 
     .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--deep-sky);
+      font-size: 1.25rem;
       font-weight: 900;
-      font-size: clamp(1.2rem, 3vw, 2rem);
-      letter-spacing: -2px;
+    }
+
+    .logo-orb {
+      width: 38px;
+      height: 38px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, white 0 7%, transparent 8%), linear-gradient(145deg, #baff69 20%, #20af72 75%);
+      box-shadow: 0 3px 8px rgba(14, 101, 134, 0.35), inset -5px -7px 12px rgba(0, 112, 85, 0.35);
     }
 
     nav { display: flex; gap: 8px; }
 
     nav a {
-      color: var(--ink);
-      border: 2px solid var(--ink);
-      padding: 8px 10px;
+      color: var(--navy);
       text-decoration: none;
-      font-weight: 700;
-      background: var(--cream);
-      box-shadow: 3px 3px 0 var(--ink);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 9px 14px;
+      border: 1px solid rgba(65, 161, 211, 0.38);
+      border-radius: 999px;
+      background: linear-gradient(180deg, white, #bceeff);
+      box-shadow: 0 3px 8px rgba(15, 116, 168, 0.18), inset 0 1px 0 white;
     }
 
-    nav a:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    nav a:hover { background: linear-gradient(180deg, #efffb3, #8bdc52); transform: translateY(-1px); }
 
-    main { display: grid; grid-template-columns: 1.25fr 0.75fr; }
+    main { display: grid; grid-template-columns: 1.38fr 0.62fr; min-height: 510px; }
 
     .hero {
-      min-height: 440px;
-      padding: clamp(32px, 7vw, 72px);
-      border-right: 4px solid var(--ink);
-      background: var(--cyan);
       position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 58px clamp(28px, 7vw, 72px);
       overflow: hidden;
+      background: radial-gradient(circle at 82% 18%, rgba(255,255,255,0.9) 0 5%, transparent 5.2%), linear-gradient(135deg, rgba(235, 250, 255, 0.9), rgba(125, 210, 255, 0.72));
     }
 
     .hero::after {
       content: "";
       position: absolute;
-      width: 220px;
-      height: 220px;
-      right: -90px;
+      right: -60px;
       bottom: -100px;
-      border: 20px solid var(--ink);
+      width: 300px;
+      height: 300px;
+      border: 28px solid rgba(255, 255, 255, 0.42);
       border-radius: 50%;
+      box-shadow: inset 12px 12px 30px rgba(255, 255, 255, 0.65);
     }
 
+    .bubble {
+      position: absolute;
+      border: 1px solid rgba(255,255,255,0.9);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, white 0 6%, rgba(146,224,255,0.65) 22%, rgba(255,255,255,0.1) 67%);
+      box-shadow: 0 8px 18px rgba(35, 147, 199, 0.18);
+    }
+
+    .bubble.one { width: 90px; height: 90px; right: 11%; top: 12%; }
+    .bubble.two { width: 44px; height: 44px; right: 32%; bottom: 14%; }
+
     .eyebrow {
-      display: inline-block;
+      position: relative;
+      z-index: 1;
+      width: fit-content;
       margin: 0 0 18px;
-      padding: 7px 10px;
-      border: 2px solid var(--ink);
-      background: var(--yellow);
+      color: #287e3d;
+      font-size: 0.82rem;
       font-weight: 900;
-      box-shadow: 4px 4px 0 var(--ink);
+      letter-spacing: 2px;
+      text-transform: uppercase;
     }
 
     h1 {
-      max-width: 700px;
+      position: relative;
+      z-index: 1;
+      max-width: 650px;
       margin: 0;
-      font-size: clamp(3.2rem, 9vw, 7.2rem);
-      line-height: 0.82;
-      letter-spacing: -8px;
-      text-transform: uppercase;
+      color: #14649a;
+      font-size: clamp(3.7rem, 9vw, 7.4rem);
+      line-height: 0.88;
+      letter-spacing: -7px;
+      text-shadow: 0 3px 0 white, 0 6px 14px rgba(47, 142, 193, 0.25);
     }
 
     .hero p {
-      max-width: 520px;
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
       margin: 28px 0 0;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
+      line-height: 1.65;
       font-weight: 700;
-      line-height: 1.6;
     }
 
-    .side { display: grid; grid-template-rows: 1fr 1fr; }
+    .side { display: grid; grid-template-rows: 1fr 1fr; border-left: 1px solid rgba(255,255,255,0.9); }
 
     .panel {
-      padding: 28px;
-      border-bottom: 4px solid var(--ink);
+      padding: 26px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.82), rgba(179,235,255,0.68));
     }
 
-    .panel:last-child { border-bottom: 0; }
+    .panel + .panel {
+      border-top: 1px solid rgba(255,255,255,0.9);
+      background: linear-gradient(145deg, rgba(214,255,183,0.78), rgba(255,255,255,0.72));
+    }
 
     .panel h2 {
-      margin: 0 0 20px;
-      font-size: 1.25rem;
+      margin: 0 0 16px;
+      color: #4a8e2d;
+      font-size: 1.05rem;
       text-transform: uppercase;
-      border-bottom: 3px solid var(--ink);
-      padding-bottom: 8px;
+      letter-spacing: 1px;
+      text-shadow: 0 1px 0 white;
     }
-
-    .orange { background: var(--orange); }
-    .yellow { background: var(--yellow); }
 
     .card {
-      display: block;
-      color: var(--ink);
-      margin: 12px 0;
-      padding: 12px;
-      border: 2px solid var(--ink);
-      background: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0;
+      padding: 12px 14px;
+      border: 1px solid rgba(72, 161, 198, 0.32);
+      border-radius: 16px;
+      color: var(--navy);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(208,244,255,0.78));
+      box-shadow: 0 5px 12px rgba(42, 134, 176, 0.15), inset 0 1px 0 white;
       text-decoration: none;
-      font-weight: 800;
-      box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 900;
     }
 
-    .card:hover { background: var(--pink); }
+    .card::after { content: "●"; color: #60bb31; font-size: 0.65rem; }
+    .card:hover { background: linear-gradient(180deg, #efffcf, #9ce66a); }
 
     footer {
       display: flex;
       justify-content: space-between;
-      padding: 16px 24px;
-      border-top: 4px solid var(--ink);
-      background: var(--ink);
-      color: var(--cream);
-      font-weight: 700;
+      padding: 14px 22px;
+      border-top: 1px solid white;
+      background: linear-gradient(180deg, rgba(227,248,255,0.8), rgba(255,255,255,0.92));
+      color: #39749c;
+      font-size: 0.82rem;
+      font-weight: 900;
     }
 
     @media (max-width: 760px) {
       header { align-items: flex-start; flex-direction: column; }
-      nav { flex-wrap: wrap; }
+      nav { width: 100%; flex-wrap: wrap; }
       main { grid-template-columns: 1fr; }
-      .hero { border-right: 0; border-bottom: 4px solid var(--ink); }
+      .hero { min-height: 430px; border-bottom: 1px solid white; }
       h1 { letter-spacing: -5px; }
-      .shell { margin-top: 16px; box-shadow: 7px 7px 0 var(--ink); }
-      footer { gap: 12px; flex-direction: column; }
+      .side { border-left: 0; }
+      footer { gap: 8px; flex-direction: column; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
+  <div class="page">
     <header>
-      <div class="logo">SWINFORDJA.EXE</div>
+      <div class="logo"><span class="logo-orb"></span> SWINFORDJA.EXE</div>
       <nav aria-label="Main navigation">
-        <a href="#about">ABOUT</a>
-        <a href="#work">WORK</a>
-        <a href="#contact">CONTACT</a>
+        <a href="#about">About</a>
+        <a href="#work">Work</a>
+        <a href="#contact">Contact</a>
       </nav>
     </header>
 
     <main>
       <section class="hero" id="about">
-        <div class="eyebrow">PORTFOLIO // 2026</div>
+        <div class="bubble one" aria-hidden="true"></div>
+        <div class="bubble two" aria-hidden="true"></div>
+        <div class="eyebrow">Digital portfolio · 2026</div>
         <h1>Hello,<br>world!</h1>
-        <p>Welcome to my corner of the internet. Student, creator, and future expert in making cool things for the web.</p>
+        <p>Welcome to my corner of the internet. Student, creator, and future expert in making bright, useful things for the web.</p>
       </section>
 
       <aside class="side">
-        <section class="panel orange" id="work">
-          <h2>Selected work</h2>
-          <a class="card" href="#">01 // PROJECT</a>
-          <a class="card" href="#">02 // PROJECT</a>
-          <a class="card" href="#">03 // PROJECT</a>
+        <section class="panel" id="work">
+          <h2>My projects</h2>
+          <a class="card" href="#">Project One</a>
+          <a class="card" href="#">Project Two</a>
+          <a class="card" href="#">Project Three</a>
         </section>
 
-        <section class="panel yellow" id="contact">
-          <h2>Transmission</h2>
-          <a class="card" href="mailto:swinfordja@hendricks.k12.in.us">SEND EMAIL →</a>
-          <a class="card" href="https://github.com/swinfordja">GITHUB PROFILE →</a>
+        <section class="panel" id="contact">
+          <h2>Connect</h2>
+          <a class="card" href="mailto:swinfordja@hendricks.k12.in.us">Send email</a>
+          <a class="card" href="https://github.com/swinfordja">GitHub</a>
         </section>
       </aside>
     </main>
 
     <footer>
-      <span>© 2026 SWINFORDJA</span>
-      <span>STATUS: ONLINE</span>
+      <span>© 2026 swinfordja</span>
+      <span>Connected to nature &amp; the future</span>
     </footer>
   </div>
 </body>

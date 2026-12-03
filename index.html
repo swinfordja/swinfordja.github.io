@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#62c8ff">
-  <title>swinfordja // Frutiger Aero</title>
+  <title></title>
   <style>
     :root {
       color-scheme: light;
@@ -18,7 +18,6 @@
       --glass: rgba(245, 253, 255, .72);
       --white-gloss: rgba(255, 255, 255, .92);
       --glass-blur: blur(20px) saturate(1.45);
-      --glass-edge: 1px solid rgba(255,255,255,.72);
     }
 
     * { box-sizing: border-box; }
@@ -113,11 +112,8 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      color: var(--blue);
-      font-size: 1.12rem;
-      font-weight: 1000;
-      letter-spacing: 1.2px;
-      text-shadow: 0 1px white, 0 2px 5px rgba(37,131,183,.22);
+      min-width: 42px;
+      min-height: 42px;
     }
 
     .logo-orb {
@@ -129,7 +125,7 @@
       overflow: hidden;
       border: 2px solid white;
       border-radius: 50%;
-      background: radial-gradient(circle at 34% 24%, white 0 8%, transparent 9%), radial-gradient(ellipse at 28% 22%, #d7ff89, transparent 35%), linear-gradient(145deg, #b9f650 15%, #28bc7c 68%, #0797a8);
+      background: radial-gradient(circle at 34% 24%, white 0 8%, transparent 9%), radial-gradient(ellipse at 28% 22%, #d7ff89, transparent 35%), linear-gradient(145deg, #b9f650 15%, #28bc7c 68%, #0797af);
       box-shadow: 0 4px 11px rgba(14,101,134,.4), inset -6px -9px 13px rgba(0,89,82,.35), inset 2px 2px 5px white;
     }
 
@@ -148,21 +144,21 @@
     nav { display: flex; flex-wrap: wrap; gap: 9px; }
 
     nav a {
+      min-width: 44px;
+      min-height: 38px;
       padding: 9px 16px;
       border: 1px solid rgba(255,255,255,.76);
       border-radius: 999px;
-      color: var(--navy);
       background: linear-gradient(145deg, rgba(255,255,255,.66), rgba(191,238,255,.3));
       box-shadow: 0 5px 14px rgba(15,116,168,.14), inset 0 1px 0 rgba(255,255,255,.85);
       backdrop-filter: blur(12px) saturate(1.3);
       -webkit-backdrop-filter: blur(12px) saturate(1.3);
-      font-size: .88rem;
-      font-weight: 900;
       text-decoration: none;
       transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
     }
 
-    nav a:hover, nav a:focus-visible {
+    nav a:hover,
+    nav a:focus-visible {
       outline: none;
       background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(210,255,184,.62));
       box-shadow: 0 7px 16px rgba(45,133,67,.2), inset 0 1px white;
@@ -177,15 +173,9 @@
       padding: 6px 20px;
       overflow: hidden;
       border-bottom: 1px solid rgba(255,255,255,.62);
-      color: #17668f;
       background: linear-gradient(90deg, rgba(171,239,255,.46), rgba(255,255,255,.42), rgba(191,247,153,.4));
       backdrop-filter: blur(14px) saturate(1.35);
       -webkit-backdrop-filter: blur(14px) saturate(1.35);
-      font-size: .69rem;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      white-space: nowrap;
     }
 
     .ticker .status-light {
@@ -198,8 +188,6 @@
       box-shadow: 0 0 8px #75e34b;
     }
 
-    .ticker-track { opacity: .86; }
-
     main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(310px, .68fr); min-height: 550px; }
 
     .hero {
@@ -211,9 +199,7 @@
       padding: 66px clamp(30px, 7vw, 82px);
       overflow: hidden;
       border-right: 1px solid rgba(255,255,255,.72);
-      background:
-        radial-gradient(ellipse at 84% 18%, rgba(255,255,255,.74) 0 4%, transparent 4.2%),
-        linear-gradient(145deg, rgba(244,253,255,.52), rgba(142,221,255,.35));
+      background: radial-gradient(ellipse at 84% 18%, rgba(255,255,255,.74) 0 4%, transparent 4.2%), linear-gradient(145deg, rgba(244,253,255,.52), rgba(142,221,255,.35));
       backdrop-filter: blur(18px) saturate(1.35);
       -webkit-backdrop-filter: blur(18px) saturate(1.35);
       isolation: isolate;
@@ -247,79 +233,37 @@
 
     .hero-copy { position: relative; z-index: 2; }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      margin: 0 0 18px;
-      padding: 8px 13px;
-      border: 1px solid rgba(255,255,255,.78);
-      border-radius: 999px;
-      color: #287e3d;
-      background: linear-gradient(145deg, rgba(255,255,255,.7), rgba(210,255,184,.42));
-      box-shadow: 0 5px 16px rgba(51,131,82,.12), inset 0 1px white;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font-size: .76rem;
-      font-weight: 1000;
-      letter-spacing: 1.7px;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before { content: "✦"; color: #54b53e; font-size: .95rem; }
-
-    h1 {
-      max-width: 700px;
-      margin: 0;
-      color: #14649a;
-      font-size: clamp(4rem, 9.5vw, 8rem);
-      font-weight: 1000;
-      line-height: .83;
-      letter-spacing: -.085em;
-      text-shadow: 0 2px 0 white, 0 5px 0 rgba(255,255,255,.7), 0 9px 18px rgba(47,142,193,.27);
-    }
-
-    h1 span { color: #1480b8; }
-
-    .hero p {
-      max-width: 550px;
-      margin: 29px 0 0;
-      color: #164e73;
-      font-size: 1.08rem;
-      font-weight: 700;
-      line-height: 1.7;
-      text-shadow: 0 1px rgba(255,255,255,.75);
-    }
-
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; margin-top: 27px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 11px; }
 
     .pill-button {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
       padding: 11px 17px;
       border: 1px solid rgba(255,255,255,.8);
       border-radius: 999px;
-      color: #07538c;
       background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(83,198,255,.4));
       box-shadow: 0 6px 16px rgba(12,104,161,.18), inset 0 1px 0 rgba(255,255,255,.9);
       backdrop-filter: blur(14px) saturate(1.3);
       -webkit-backdrop-filter: blur(14px) saturate(1.3);
-      font-size: .87rem;
-      font-weight: 900;
       text-decoration: none;
-      text-shadow: 0 1px rgba(255,255,255,.6);
       transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
     }
 
     .pill-button.secondary {
-      color: #28643a;
       background: linear-gradient(145deg, rgba(255,255,255,.74), rgba(200,242,139,.48));
       box-shadow: 0 6px 16px rgba(63,132,48,.15), inset 0 1px 0 white;
     }
 
-    .pill-button:hover, .pill-button:focus-visible { outline: 2px solid white; outline-offset: 2px; filter: brightness(1.06); box-shadow: 0 9px 20px rgba(12,104,161,.22), inset 0 1px white; transform: translateY(-2px); }
+    .pill-button:hover,
+    .pill-button:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 2px;
+      filter: brightness(1.06);
+      box-shadow: 0 9px 20px rgba(12,104,161,.22), inset 0 1px white;
+      transform: translateY(-2px);
+    }
 
     .bubble {
       position: absolute;
@@ -379,86 +323,46 @@
     .panel h2 {
       position: relative;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 9px;
+      min-height: 28px;
       margin: 0 0 16px;
-      color: #4a8e2d;
-      font-size: 1.03rem;
-      font-weight: 1000;
-      letter-spacing: 1.2px;
-      text-shadow: 0 1px white;
-      text-transform: uppercase;
-    }
-
-    .panel h2::before {
-      display: inline-grid;
-      width: 28px;
-      height: 28px;
-      place-items: center;
-      border: 1px solid white;
-      border-radius: 50%;
-      color: #1487bd;
-      background: linear-gradient(145deg, rgba(255,255,255,.84), rgba(182,239,255,.46));
-      box-shadow: 0 2px 8px rgba(28,131,169,.14), inset 0 1px white;
-      content: "✦";
-      font-size: .77rem;
     }
 
     .card {
       position: relative;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: block;
+      min-height: 46px;
       margin: 10px 0;
-      padding: 12px 14px;
       border: 1px solid rgba(255,255,255,.74);
       border-radius: 16px;
-      color: var(--navy);
       background: linear-gradient(145deg, rgba(255,255,255,.62), rgba(208,244,255,.32));
       box-shadow: 0 6px 16px rgba(42,134,176,.12), inset 0 1px 0 rgba(255,255,255,.85);
       backdrop-filter: blur(12px) saturate(1.25);
       -webkit-backdrop-filter: blur(12px) saturate(1.25);
-      font-size: .93rem;
-      font-weight: 900;
       text-decoration: none;
       transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
     }
 
-    .card::after { color: #60bb31; content: "●"; font-size: .62rem; text-shadow: 0 0 5px rgba(111,217,58,.65); }
-    .card:hover, .card:focus-visible { outline: none; background: linear-gradient(145deg, rgba(252,255,241,.86), rgba(214,255,158,.54)); box-shadow: 0 8px 18px rgba(55,135,49,.16), inset 0 1px white; transform: translateY(-2px); }
-
-    .micro-label {
-      position: relative;
-      z-index: 1;
-      margin: 15px 0 0;
-      color: #4a8298;
-      font-size: .67rem;
-      font-weight: 900;
-      letter-spacing: 1.25px;
-      text-transform: uppercase;
+    .card:hover,
+    .card:focus-visible {
+      outline: none;
+      background: linear-gradient(145deg, rgba(252,255,241,.86), rgba(214,255,158,.54));
+      box-shadow: 0 8px 18px rgba(55,135,49,.16), inset 0 1px white;
+      transform: translateX(3px);
     }
+
+    .micro-label { display: none; }
 
     footer {
       position: relative;
       z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 24px;
+      min-height: 48px;
       border-top: 1px solid rgba(255,255,255,.72);
-      color: #39749c;
       background: linear-gradient(180deg, rgba(227,248,255,.42), rgba(255,255,255,.58));
       box-shadow: inset 0 1px 0 rgba(255,255,255,.75);
       backdrop-filter: blur(16px) saturate(1.35);
       -webkit-backdrop-filter: blur(16px) saturate(1.35);
-      font-size: .78rem;
-      font-weight: 900;
     }
-
-    footer span:last-child { color: #43834b; }
 
     .bubble-bounce { animation: bubble-bounce 560ms cubic-bezier(.28,1.65,.55,1) both; transform-origin: center; }
 
@@ -474,16 +378,14 @@
       .page { width: min(100% - 20px, 620px); margin: 10px auto; border-radius: 23px; }
       header { align-items: flex-start; flex-direction: column; padding: 16px 20px; }
       nav { width: 100%; }
-      nav a { flex: 1; text-align: center; }
+      nav a { flex: 1; min-width: 44px; }
       main { grid-template-columns: 1fr; }
       .hero { min-height: 500px; padding: 76px 30px 60px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.72); }
-      h1 { font-size: clamp(4rem, 16vw, 7rem); }
       .sun-disc { top: 28px; right: 28px; width: 48px; height: 48px; }
       .bubble.one { top: 14%; right: 8%; width: 72px; height: 72px; }
       .bubble.two { right: 12%; bottom: 12%; }
       .side { grid-template-rows: auto auto; }
       .panel { padding: 24px 22px; }
-      footer { flex-direction: column; padding: 14px 20px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -495,17 +397,17 @@
 <body>
   <div class="page">
     <header>
-      <div class="logo"><span class="logo-orb" aria-hidden="true"></span> SWINFORDJA.EXE</div>
+      <div class="logo" role="img" aria-label="Logo"><span class="logo-orb" aria-hidden="true"></span></div>
       <nav aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="#contact">Contact</a>
+        <a href="#about" aria-label="About"></a>
+        <a href="#work" aria-label="Work"></a>
+        <a href="#contact" aria-label="Contact"></a>
       </nav>
     </header>
 
-    <div class="ticker" aria-label="Site status: online and running on sunshine">
+    <div class="ticker" aria-label="Status">
       <span class="status-light" aria-hidden="true"></span>
-      <span class="ticker-track">SYSTEM ONLINE&nbsp; ✦ &nbsp;RUNNING ON SUNSHINE&nbsp; ✦ &nbsp;WELCOME TO MY LITTLE CORNER OF THE WEB</span>
+      <span class="ticker-track"></span>
     </div>
 
     <main>
@@ -515,37 +417,35 @@
         <div class="bubble two" aria-hidden="true"></div>
         <div class="bubble three" aria-hidden="true"></div>
         <div class="hero-copy">
-          <div class="eyebrow">Digital portfolio · 2026</div>
-          <h1>Hello,<br><span>world!</span></h1>
-          <p>Welcome to my corner of the internet. Student, creator, and future expert in making bright, useful things for the web.</p>
+          <div class="eyebrow"></div>
+          <h1></h1>
+          <p></p>
           <div class="hero-actions">
-            <a class="pill-button" href="#work">✦ Explore my work</a>
-            <a class="pill-button secondary" href="#contact">☼ Say hello</a>
+            <a class="pill-button" href="#work" aria-label="Explore work"></a>
+            <a class="pill-button secondary" href="#contact" aria-label="Contact"></a>
           </div>
         </div>
       </section>
 
       <aside class="side">
         <section class="panel" id="work">
-          <h2>My projects</h2>
-          <a class="card" href="#">Project One</a>
-          <a class="card" href="#">Project Two</a>
-          <a class="card" href="#">Project Three</a>
-          <p class="micro-label">Fresh ideas · made with curiosity</p>
+          <h2></h2>
+          <a class="card" href="#" aria-label="Project One"></a>
+          <a class="card" href="#" aria-label="Project Two"></a>
+          <a class="card" href="#" aria-label="Project Three"></a>
         </section>
 
         <section class="panel" id="contact">
-          <h2>Connect</h2>
-          <a class="card" href="mailto:swinfordja@hendricks.k12.in.us">Send email</a>
-          <a class="card" href="https://github.com/swinfordja">GitHub</a>
-          <p class="micro-label">Good things happen when we connect</p>
+          <h2></h2>
+          <a class="card" href="mailto:swinfordja@hendricks.k12.in.us" aria-label="Send email"></a>
+          <a class="card" href="https://github.com/swinfordja" aria-label="GitHub"></a>
         </section>
       </aside>
     </main>
 
     <footer>
-      <span>© 2026 swinfordja</span>
-      <span>Connected to nature &amp; the future ✦</span>
+      <span></span>
+      <span></span>
     </footer>
   </div>
 

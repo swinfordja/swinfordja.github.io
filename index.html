@@ -4,19 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#62c8ff">
-  <title></title>
+  <title>Main Games Page</title>
   <style>
     :root {
       color-scheme: light;
-      --sky: #63c8ff;
-      --blue: #0878d1;
-      --deep-blue: #07538c;
-      --aqua: #c8f7ff;
-      --lime: #a7e94e;
-      --leaf: #398d42;
-      --navy: #174b76;
-      --glass: rgba(245, 253, 255, .72);
-      --white-gloss: rgba(255, 255, 255, .92);
+      --navy: #07375f;
       --glass-blur: blur(20px) saturate(1.45);
     }
 
@@ -31,7 +23,7 @@
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
       background-color: #83d6ff;
       background-image:
-        radial-gradient(ellipse at 50% 108%, rgba(52, 150, 42, .95) 0 15%, transparent 15.3%),
+        radial-gradient(ellipse at 50% 108%, rgba(52,150,42,.95) 0 15%, transparent 15.3%),
         radial-gradient(ellipse at 3% 106%, #b8e95e 0 17%, transparent 17.3%),
         radial-gradient(ellipse at 98% 105%, #8dd344 0 22%, transparent 22.3%),
         radial-gradient(ellipse at 82% 17%, rgba(255,255,255,.82) 0 5%, transparent 5.2%),
@@ -120,7 +112,7 @@
       -webkit-backdrop-filter: blur(30px) saturate(2);
     }
 
-    .logo { display: flex; align-items: center; gap: 11px; min-width: 42px; min-height: 42px; }
+    .logo { display: flex; align-items: center; gap: 11px; min-width: 46px; min-height: 46px; }
 
     .logo-orb {
       position: relative;
@@ -254,6 +246,21 @@
     }
 
     .hero-copy { position: relative; z-index: 2; }
+
+    .games-title {
+      max-width: 760px;
+      margin: 0 0 30px;
+      color: #06375f;
+      font-family: "Arial Black", "Trebuchet MS", "Segoe UI", sans-serif;
+      font-size: clamp(2.8rem, 7vw, 6.4rem);
+      font-weight: 1000;
+      line-height: .96;
+      letter-spacing: -.075em;
+      text-wrap: balance;
+      -webkit-text-stroke: 1px rgba(255,255,255,.95);
+      text-shadow: 0 2px 0 white, 0 5px 0 rgba(255,255,255,.78), 0 9px 18px rgba(5,73,125,.32), 0 0 34px rgba(255,255,255,.8);
+    }
+
     .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
 
     .pill-button {
@@ -402,15 +409,7 @@
     }
 
     .bubble-bounce { animation: bubble-bounce 560ms cubic-bezier(.28,1.65,.55,1) both; transform-origin: center; }
-
-    @keyframes bubble-bounce {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.12,.89); }
-      62% { transform: scale(.93,1.1); }
-      82% { transform: scale(1.035,.97); }
-      100% { transform: scale(1); }
-    }
-
+    @keyframes bubble-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.12,.89); } 62% { transform: scale(.93,1.1); } 82% { transform: scale(1.035,.97); } 100% { transform: scale(1); } }
     @keyframes sky-shimmer { from { background-position: 0 0; } to { background-position: 0 18px; } }
     @keyframes orb-glow { from { filter: brightness(1); } to { filter: brightness(1.14) saturate(1.2); } }
     @keyframes light-pulse { from { transform: scale(.86); } to { transform: scale(1.15); } }
@@ -424,6 +423,7 @@
       nav a { flex: 1; min-width: 44px; }
       main { grid-template-columns: 1fr; }
       .hero { min-height: 500px; padding: 76px 30px 60px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.85); }
+      .games-title { font-size: clamp(2.7rem, 12vw, 5rem); }
       .sun-disc { top: 28px; right: 28px; width: 54px; height: 54px; }
       .bubble.one { top: 14%; right: 8%; width: 72px; height: 72px; }
       .bubble.two { right: 12%; bottom: 12%; }
@@ -460,9 +460,7 @@
         <div class="bubble two" aria-hidden="true"></div>
         <div class="bubble three" aria-hidden="true"></div>
         <div class="hero-copy">
-          <div class="eyebrow"></div>
-          <h1></h1>
-          <p></p>
+          <h1 class="games-title">Main Games Page</h1>
           <div class="hero-actions">
             <a class="pill-button" href="#work" aria-label="Explore work"></a>
             <a class="pill-button secondary" href="#contact" aria-label="Contact"></a>

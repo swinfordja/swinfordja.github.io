@@ -13,11 +13,11 @@
     .back-button { position: fixed; top: 18px; left: 18px; z-index: 5; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 10px 19px; border: 2px solid rgba(255,255,255,.96); border-radius: 999px; color: #07375f; background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(151,231,255,.76) 55%, rgba(201,255,176,.68)); box-shadow: 0 8px 22px rgba(12,104,161,.28), 0 0 22px rgba(255,255,255,.7), inset 0 3px 0 white, inset 0 -4px 8px rgba(33,134,174,.16); font-size: 1rem; font-weight: 900; text-decoration: none; text-shadow: 0 1px 0 white; backdrop-filter: blur(18px) saturate(1.7); transition: transform .2s ease, filter .2s ease; }
     .back-button:hover, .back-button:focus-visible, .mode-button:hover, .mode-button:focus-visible { outline: 3px solid white; outline-offset: 4px; filter: brightness(1.08) saturate(1.1); transform: translateY(-3px) scale(1.03); }
     .back-arrow { font-size: 1.35rem; line-height: 1; }
-    .game-shell { position: relative; width: min(870px, calc(100vw - 28px)); max-height: calc(100vh - 96px); padding: 24px; border: 2px solid rgba(255,255,255,.95); border-radius: 34px; background: linear-gradient(145deg, rgba(255,255,255,.68), rgba(162,231,255,.42) 48%, rgba(213,255,181,.42)); box-shadow: 0 28px 70px rgba(9,70,125,.38), 0 0 0 7px rgba(255,255,255,.14), inset 0 3px 0 rgba(255,255,255,.95), inset 0 -3px 18px rgba(38,150,185,.13); backdrop-filter: blur(30px) saturate(1.8); }
+    .game-shell { position: relative; width: min(990px, calc(100vw - 28px)); max-height: calc(100vh - 86px); padding: 24px; border: 2px solid rgba(255,255,255,.95); border-radius: 34px; background: linear-gradient(145deg, rgba(255,255,255,.68), rgba(162,231,255,.42) 48%, rgba(213,255,181,.42)); box-shadow: 0 28px 70px rgba(9,70,125,.38), 0 0 0 7px rgba(255,255,255,.14), inset 0 3px 0 rgba(255,255,255,.95), inset 0 -3px 18px rgba(38,150,185,.13); backdrop-filter: blur(30px) saturate(1.8); }
     .game-shell::before { position: absolute; inset: 8px; border: 1px solid rgba(255,255,255,.55); border-radius: 27px; content: ""; pointer-events: none; }
     .game-title { position: relative; z-index: 1; margin: 0 0 14px; text-align: center; color: #06375f; font-family: "Arial Black", "Trebuchet MS", sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1; letter-spacing: -.06em; -webkit-text-stroke: 1px rgba(255,255,255,.95); text-shadow: 0 2px 0 white, 0 7px 15px rgba(5,73,125,.28), 0 0 22px rgba(255,255,255,.75); }
     .canvas-frame { position: relative; z-index: 1; overflow: hidden; border: 3px solid rgba(255,255,255,.95); border-radius: 21px; background: linear-gradient(145deg, #70ddf5, #138cbf 58%, #0879a7); box-shadow: 0 14px 32px rgba(21,92,128,.32), 0 0 28px rgba(255,255,255,.55), inset 0 0 16px rgba(116,223,255,.16); }
-    canvas { display: block; width: min(800px, calc(100vw - 82px)); height: auto; max-height: calc(100vh - 210px); object-fit: contain; }
+    canvas { display: block; width: min(920px, calc(100vw - 82px)); height: auto; max-height: calc(100vh - 190px); object-fit: contain; }
     .start-overlay { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 13px; padding: 22px; text-align: center; color: #07375f; background: rgba(5,91,135,.3); backdrop-filter: blur(5px); }
     .start-overlay[hidden] { display: none; }
     .overlay-title { margin: 0; font-size: clamp(1.5rem, 4vw, 2.5rem); font-weight: 900; text-shadow: 0 2px 0 white, 0 4px 15px rgba(255,255,255,.8); }
@@ -54,7 +54,7 @@
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayCopy = document.getElementById('overlayCopy');
     const modeButtons = document.getElementById('modeButtons');
-    const paddleWidth = 16, paddleHeight = 112, ballSize = 16;
+    const paddleWidth = 19, paddleHeight = 124, ballSize = 16;
     const paddleSpeed = 9, aiSpeed = 6, winningScore = 5;
     const initialBallSpeed = 5.2, speedIncreasePerHit = .35, maxBallSpeed = 12;
     const hitsPerSplit = 10, maxBalls = 6, trailLength = 6;

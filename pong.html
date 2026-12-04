@@ -39,7 +39,7 @@
       <canvas id="gameCanvas" width="800" height="600" aria-label="Pong. Choose a mode; use the up and down arrow keys to control the right paddle."></canvas>
       <div class="start-overlay" id="startOverlay">
         <h2 class="overlay-title" id="overlayTitle">Choose your mode</h2>
-        <p class="overlay-copy" id="overlayCopy">First to 5 points wins. Every 5 paddle hits adds another ball!</p>
+        <p class="overlay-copy" id="overlayCopy">First to 5 points wins. Every 10 paddle hits, a ball splits into two!</p>
         <div class="mode-buttons" id="modeButtons">
           <button class="mode-button" type="button" data-mode="ai">Vs AI</button>
           <button class="mode-button secondary" type="button" data-mode="player">Vs Player</button>
@@ -55,9 +55,9 @@
     const overlayCopy = document.getElementById('overlayCopy');
     const modeButtons = document.getElementById('modeButtons');
     const paddleWidth = 16, paddleHeight = 112, ballSize = 16;
-    const paddleSpeed = 7, aiSpeed = 4.3, winningScore = 5;
+    const paddleSpeed = 9, aiSpeed = 6, winningScore = 5;
     const initialBallSpeed = 5.2, speedIncreasePerHit = .35, maxBallSpeed = 12;
-    const ballsPerFiveHits = 5, maxBalls = 6, trailLength = 6;
+    const hitsPerSplit = 10, maxBalls = 6, trailLength = 6;
     const keys = { up: false, down: false, w: false, s: false };
     const court = document.createElement('canvas');
     court.width = canvas.width; court.height = canvas.height;
@@ -81,7 +81,6 @@
       courtCtx.strokeStyle = 'rgba(239,255,255,.86)'; courtCtx.lineWidth = 4; courtCtx.stroke(); courtCtx.setLineDash([]);
       courtCtx.beginPath(); courtCtx.arc(400, 300, 54, 0, Math.PI * 2); courtCtx.strokeStyle = 'rgba(218,255,255,.36)'; courtCtx.lineWidth = 3; courtCtx.stroke(); courtCtx.restore();
     }
-
     function clearKeys() { keys.up = keys.down = keys.w = keys.s = false; }
     function makePaddle(x) { return { x, y: (canvas.height - paddleHeight) / 2, width: paddleWidth, height: paddleHeight, bounce: 0, hitSide: 0 }; }
     function makeBall(x = (canvas.width - ballSize) / 2, y = (canvas.height - ballSize) / 2, direction = 1, speed = initialBallSpeed, angle = Math.random() * .7 - .35) {
@@ -115,7 +114,6 @@
     window.addEventListener('blur', clearKeys);
     function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
     function intersects(a, b) { return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y; }
-
     function spawnExtraBall(source) {
       if (balls.length >= maxBalls) return;
       const direction = Math.sign(source.dx) || 1;
@@ -129,7 +127,7 @@
       ball.dx = direction * speed * Math.cos(angle); ball.dy = speed * Math.sin(angle);
       ball.x = direction < 0 ? paddle.x - ball.width - 1 : paddle.x + paddle.width + 1;
       paddle.bounce = 1; paddle.hitSide = direction < 0 ? 1 : -1;
-      if (++paddleHits % ballsPerFiveHits === 0) spawnExtraBall(ball);
+      if (++paddleHits % hitsPerSplit === 0) spawnExtraBall(ball);
     }
     function update(delta) {
       const step = Math.min(delta / 16.67, 2.5);
@@ -146,7 +144,6 @@
         if (keys.w) leftPaddle.y -= paddleSpeed * step; if (keys.s) leftPaddle.y += paddleSpeed * step;
       }
       leftPaddle.y = clamp(leftPaddle.y, 12, canvas.height - paddleHeight - 12);
-
       const activeAtFrameStart = balls.length;
       for (let i = 0; i < activeAtFrameStart; i++) {
         const ball = balls[i];
@@ -163,10 +160,7 @@
           if (leftScore >= winningScore) { finishGame('left'); break; }
           Object.assign(ball, makeBall(undefined, undefined, 1));
         }
-        if (playing) {
-          ball.trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 });
-          if (ball.trail.length > trailLength) ball.trail.shift();
-        }
+        if (playing) { ball.trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 }); if (ball.trail.length > trailLength) ball.trail.shift(); }
       }
     }
     function draw() {
@@ -180,9 +174,7 @@
     function drawBallTrail(ball) {
       const intensity = clamp((Math.hypot(ball.dx, ball.dy) - initialBallSpeed) / (maxBallSpeed - initialBallSpeed), 0, 1);
       if (ball.trail.length < 2 || intensity <= 0) return;
-      // A single simple stroke replaces multiple blurred circles per ball/frame.
-      ctx.save(); ctx.globalAlpha = .12 + intensity * .34; ctx.strokeStyle = '#c9ffff'; ctx.lineWidth = 2 + intensity * 5;
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+      ctx.save(); ctx.globalAlpha = .12 + intensity * .34; ctx.strokeStyle = '#c9ffff'; ctx.lineWidth = 2 + intensity * 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
       for (let i = 0; i < ball.trail.length; i++) { const point = ball.trail[i]; if (i === 0) ctx.moveTo(point.x, point.y); else ctx.lineTo(point.x, point.y); }
       ctx.stroke(); ctx.restore();
     }

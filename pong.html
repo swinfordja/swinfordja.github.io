@@ -6,12 +6,7 @@
   <title>Pong</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      position: relative; min-height: 100vh; margin: 0; overflow: hidden; display: flex;
-      justify-content: center; align-items: center; padding: 78px 18px 18px; color: #07375f;
-      font-family: "Trebuchet MS", "Segoe UI", sans-serif; background-color: #83d6ff;
-      background-image: radial-gradient(ellipse at 50% 108%, rgba(52,150,42,.95) 0 15%, transparent 15.3%), radial-gradient(ellipse at 3% 106%, #b8e95e 0 17%, transparent 17.3%), radial-gradient(ellipse at 98% 105%, #8dd344 0 22%, transparent 22.3%), radial-gradient(ellipse at 82% 17%, rgba(255,255,255,.82) 0 5%, transparent 5.2%), radial-gradient(ellipse at 14% 18%, rgba(255,255,255,.9), transparent 19%), linear-gradient(180deg, #39aef7 0%, #9de7ff 47%, #e8fbff 67%, #a9e766 100%);
-    }
+    body { position: relative; min-height: 100vh; margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 78px 18px 18px; color: #07375f; font-family: "Trebuchet MS", "Segoe UI", sans-serif; background-color: #83d6ff; background-image: radial-gradient(ellipse at 50% 108%, rgba(52,150,42,.95) 0 15%, transparent 15.3%), radial-gradient(ellipse at 3% 106%, #b8e95e 0 17%, transparent 17.3%), radial-gradient(ellipse at 98% 105%, #8dd344 0 22%, transparent 22.3%), radial-gradient(ellipse at 82% 17%, rgba(255,255,255,.82) 0 5%, transparent 5.2%), radial-gradient(ellipse at 14% 18%, rgba(255,255,255,.9), transparent 19%), linear-gradient(180deg, #39aef7 0%, #9de7ff 47%, #e8fbff 67%, #a9e766 100%); }
     body::before { position: fixed; inset: 0; z-index: -1; content: ""; opacity: .7; background-image: radial-gradient(circle, rgba(255,255,255,.98) 1.5px, transparent 2.4px), radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.9px); background-size: 72px 72px, 43px 43px; background-position: 0 0, 21px 16px; pointer-events: none; }
     .bubble { position: fixed; z-index: -1; border: 2px solid rgba(255,255,255,.95); border-radius: 50%; background: radial-gradient(circle at 31% 25%, white 0 6%, rgba(218,250,255,.95) 12%, rgba(128,215,255,.56) 36%, rgba(255,255,255,.2) 68%); box-shadow: 0 10px 24px rgba(35,147,199,.24), 0 0 30px rgba(255,255,255,.75), inset -5px -7px 12px rgba(61,154,197,.16), inset 2px 3px 9px white; pointer-events: none; }
     .bubble.one { top: 12%; right: 8%; width: 105px; height: 105px; } .bubble.two { right: 18%; bottom: 9%; width: 54px; height: 54px; } .bubble.three { top: 38%; left: 5%; width: 34px; height: 34px; }
@@ -44,7 +39,7 @@
       <canvas id="gameCanvas" width="800" height="600" aria-label="Pong. Choose a mode; use the up and down arrow keys to control the right paddle."></canvas>
       <div class="start-overlay" id="startOverlay">
         <h2 class="overlay-title" id="overlayTitle">Choose your mode</h2>
-        <p class="overlay-copy" id="overlayCopy">First to 5 points wins. Pick how you want to play!</p>
+        <p class="overlay-copy" id="overlayCopy">First to 5 points wins. Every 5 paddle hits adds another ball!</p>
         <div class="mode-buttons" id="modeButtons">
           <button class="mode-button" type="button" data-mode="ai">Vs AI</button>
           <button class="mode-button secondary" type="button" data-mode="player">Vs Player</button>
@@ -62,17 +57,21 @@
     const paddleWidth = 16, paddleHeight = 112, ballSize = 16;
     const paddleSpeed = 7, aiSpeed = 4.3, winningScore = 5;
     const initialBallSpeed = 5.2, speedIncreasePerHit = .35, maxBallSpeed = 12;
-    const trail = [], keys = { up: false, down: false, w: false, s: false };
-    let rightPaddle, leftPaddle, ball, rightScore = 0, leftScore = 0, playing = false, mode = 'ai', lastFrame = 0;
+    const ballsPerFiveHits = 5;
+    const keys = { up: false, down: false, w: false, s: false };
+    let rightPaddle, leftPaddle, balls = [], rightScore = 0, leftScore = 0;
+    let paddleHits = 0, playing = false, mode = 'ai', lastFrame = 0;
 
     function clearKeys() { keys.up = keys.down = keys.w = keys.s = false; }
     function makePaddle(x) { return { x, y: (canvas.height - paddleHeight) / 2, width: paddleWidth, height: paddleHeight, bounce: 0, hitSide: 0 }; }
+    function makeBall(x = (canvas.width - ballSize) / 2, y = (canvas.height - ballSize) / 2, direction = 1, speed = initialBallSpeed, angle = (Math.random() * .7 - .35)) {
+      return { x, y, width: ballSize, height: ballSize, dx: direction * speed * Math.cos(angle), dy: speed * Math.sin(angle), trail: [] };
+    }
     function resetPositions(direction = 1) {
       rightPaddle = makePaddle(canvas.width - paddleWidth - 18);
       leftPaddle = makePaddle(18);
-      const verticalSpeed = (Math.random() * 4 - 2) || 1.5;
-      ball = { x: (canvas.width - ballSize) / 2, y: (canvas.height - ballSize) / 2, width: ballSize, height: ballSize, dx: initialBallSpeed * direction, dy: verticalSpeed };
-      trail.length = 0;
+      balls = [makeBall(undefined, undefined, direction)];
+      paddleHits = 0;
     }
     function startGame(selectedMode) {
       mode = selectedMode;
@@ -106,17 +105,28 @@
     window.addEventListener('blur', clearKeys);
     function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
     function intersects(a, b) { return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y; }
-    function bounceFromPaddle(paddle, direction) {
+
+    function spawnExtraBall(source) {
+      if (balls.length >= 6) return;
+      const direction = Math.sign(source.dx) || 1;
+      const angle = Math.atan2(source.dy, Math.abs(source.dx)) + (Math.random() * .7 - .35);
+      const speed = Math.min(Math.hypot(source.dx, source.dy), maxBallSpeed);
+      balls.push(makeBall(source.x, source.y, direction, speed, angle));
+    }
+
+    function bounceFromPaddle(ball, paddle, direction) {
       const impact = (ball.y + ball.height / 2 - (paddle.y + paddle.height / 2)) / (paddle.height / 2);
       const speed = Math.min(Math.hypot(ball.dx, ball.dy) + speedIncreasePerHit, maxBallSpeed);
       const angle = clamp(impact, -1, 1) * (Math.PI / 3);
       ball.dx = direction * speed * Math.cos(angle);
       ball.dy = speed * Math.sin(angle);
       ball.x = direction < 0 ? paddle.x - ball.width - 1 : paddle.x + paddle.width + 1;
-      // Kick the struck paddle backward, then spring it back to its normal shape.
       paddle.bounce = 1;
       paddle.hitSide = direction < 0 ? 1 : -1;
+      paddleHits++;
+      if (paddleHits % ballsPerFiveHits === 0) spawnExtraBall(ball);
     }
+
     function update(delta) {
       const step = Math.min(delta / 16.67, 2.5);
       for (const paddle of [leftPaddle, rightPaddle]) paddle.bounce = Math.max(0, paddle.bounce - delta / 180);
@@ -124,7 +134,8 @@
       if (keys.down) rightPaddle.y += paddleSpeed * step;
       rightPaddle.y = clamp(rightPaddle.y, 12, canvas.height - paddleHeight - 12);
       if (mode === 'ai') {
-        const target = ball.dx < 0 ? ball.y + ball.height / 2 : canvas.height / 2;
+        const approachingBall = balls.find(ball => ball.dx < 0);
+        const target = approachingBall ? approachingBall.y + approachingBall.height / 2 : canvas.height / 2;
         const difference = target - (leftPaddle.y + leftPaddle.height / 2);
         if (Math.abs(difference) > 8) leftPaddle.y += Math.sign(difference) * Math.min(Math.abs(difference), aiSpeed * step);
       } else {
@@ -132,20 +143,34 @@
         if (keys.s) leftPaddle.y += paddleSpeed * step;
       }
       leftPaddle.y = clamp(leftPaddle.y, 12, canvas.height - paddleHeight - 12);
-      ball.x += ball.dx * step; ball.y += ball.dy * step;
-      if (ball.y <= 22 || ball.y + ball.height >= canvas.height - 22) {
-        ball.dy *= -1;
-        ball.y = clamp(ball.y, 22, canvas.height - ball.height - 22);
-      }
-      if (ball.dx > 0 && intersects(ball, rightPaddle)) bounceFromPaddle(rightPaddle, -1);
-      if (ball.dx < 0 && intersects(ball, leftPaddle)) bounceFromPaddle(leftPaddle, 1);
-      if (ball.x + ball.width < 0) { rightScore++; if (rightScore >= winningScore) finishGame('right'); else resetPositions(-1); }
-      else if (ball.x > canvas.width) { leftScore++; if (leftScore >= winningScore) finishGame('left'); else resetPositions(1); }
-      if (playing) {
-        trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 });
-        if (trail.length > 14) trail.shift();
+
+      // Iterate over a snapshot: a paddle hit can add a new ball during this update.
+      for (const ball of [...balls]) {
+        ball.x += ball.dx * step;
+        ball.y += ball.dy * step;
+        if (ball.y <= 22 || ball.y + ball.height >= canvas.height - 22) {
+          ball.dy *= -1;
+          ball.y = clamp(ball.y, 22, canvas.height - ball.height - 22);
+        }
+        if (ball.dx > 0 && intersects(ball, rightPaddle)) bounceFromPaddle(ball, rightPaddle, -1);
+        if (ball.dx < 0 && intersects(ball, leftPaddle)) bounceFromPaddle(ball, leftPaddle, 1);
+
+        if (ball.x + ball.width < 0) {
+          rightScore++;
+          if (rightScore >= winningScore) { finishGame('right'); break; }
+          Object.assign(ball, makeBall(undefined, undefined, -1));
+        } else if (ball.x > canvas.width) {
+          leftScore++;
+          if (leftScore >= winningScore) { finishGame('left'); break; }
+          Object.assign(ball, makeBall(undefined, undefined, 1));
+        }
+        if (playing) {
+          ball.trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 });
+          if (ball.trail.length > 14) ball.trail.shift();
+        }
       }
     }
+
     function draw() {
       const water = ctx.createLinearGradient(0, 0, 0, canvas.height);
       water.addColorStop(0, '#9af4ff'); water.addColorStop(.14, '#4bd5ed'); water.addColorStop(.58, '#138fbd'); water.addColorStop(1, '#47cfb5');
@@ -159,15 +184,16 @@
       ctx.save(); ctx.strokeStyle = 'rgba(230,255,255,.62)'; ctx.lineWidth = 3; ctx.strokeRect(12, 12, 776, 576); ctx.strokeStyle = 'rgba(5,94,137,.25)'; ctx.lineWidth = 2; ctx.strokeRect(19, 19, 762, 562); ctx.restore();
       ctx.save(); ctx.setLineDash([9, 15]); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(400, 28); ctx.lineTo(400, 572); ctx.strokeStyle = 'rgba(239,255,255,.86)'; ctx.lineWidth = 4; ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 12; ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(400, 300, 54, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(218,255,255,.36)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
       drawPaddle(leftPaddle, '#f2ffd0', '#8eea75', '#24a98a'); drawPaddle(rightPaddle, '#d5ffff', '#25c9ed', '#087da9');
-      drawBallTrail(); drawBall();
+      for (const ball of balls) { drawBallTrail(ball); drawBall(ball); }
       ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '900 48px "Trebuchet MS", sans-serif'; ctx.shadowColor = 'rgba(0,75,116,.45)'; ctx.shadowBlur = 8; ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fillText(leftScore, 328, 32); ctx.fillText(rightScore, 472, 32); ctx.font = '800 15px "Trebuchet MS", sans-serif'; ctx.shadowBlur = 3; ctx.fillText(mode === 'ai' ? 'AI' : 'PLAYER 1 · W/S', 328, 84); ctx.fillText(mode === 'ai' ? 'YOU' : 'PLAYER 2 · ↑/↓', 472, 84); ctx.restore();
     }
-    function drawBallTrail() {
+
+    function drawBallTrail(ball) {
       const intensity = clamp((Math.hypot(ball.dx, ball.dy) - initialBallSpeed) / (maxBallSpeed - initialBallSpeed), 0, 1);
-      if (!trail.length || intensity <= 0) return;
+      if (!ball.trail.length || intensity <= 0) return;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < trail.length; i++) {
-        const point = trail[i], progress = (i + 1) / trail.length;
+      for (let i = 0; i < ball.trail.length; i++) {
+        const point = ball.trail[i], progress = (i + 1) / ball.trail.length;
         ctx.beginPath(); ctx.arc(point.x, point.y, (2 + intensity * 5) * progress, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(150,255,255,${(.04 + intensity * .23) * progress})`;
         ctx.shadowColor = '#8ffaff'; ctx.shadowBlur = (8 + intensity * 28) * progress; ctx.fill();
@@ -177,20 +203,14 @@
     function drawPaddle(paddle, highlight, middle, shadow) {
       const gradient = ctx.createLinearGradient(paddle.x, paddle.y, paddle.x + paddle.width, paddle.y + paddle.height);
       gradient.addColorStop(0, highlight); gradient.addColorStop(.28, middle); gradient.addColorStop(1, shadow);
-      const recoil = paddle.bounce;
-      const scaleX = 1 + recoil * .38, scaleY = 1 - recoil * .1;
-      const centerX = paddle.x + paddle.width / 2, centerY = paddle.y + paddle.height / 2;
-      ctx.save();
-      ctx.translate(centerX + paddle.hitSide * recoil * 5, centerY);
-      ctx.scale(scaleX, scaleY);
-      ctx.translate(-centerX, -centerY);
+      const recoil = paddle.bounce, centerX = paddle.x + paddle.width / 2, centerY = paddle.y + paddle.height / 2;
+      ctx.save(); ctx.translate(centerX + paddle.hitSide * recoil * 5, centerY); ctx.scale(1 + recoil * .38, 1 - recoil * .1); ctx.translate(-centerX, -centerY);
       ctx.shadowColor = middle; ctx.shadowBlur = 22 + recoil * 20; ctx.shadowOffsetY = 3;
       ctx.beginPath(); ctx.roundRect(paddle.x, paddle.y, paddle.width, paddle.height, 8); ctx.fillStyle = gradient; ctx.fill();
       ctx.shadowColor = 'transparent'; ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.92)'; ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(paddle.x + 3, paddle.y + 5, Math.max(2, paddle.width - 6), Math.max(8, paddle.height * .38), 5); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();
-      ctx.restore();
+      ctx.beginPath(); ctx.roundRect(paddle.x + 3, paddle.y + 5, Math.max(2, paddle.width - 6), Math.max(8, paddle.height * .38), 5); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill(); ctx.restore();
     }
-    function drawBall() {
+    function drawBall(ball) {
       const speed = Math.hypot(ball.dx, ball.dy), intensity = clamp((speed - initialBallSpeed) / (maxBallSpeed - initialBallSpeed), 0, 1);
       const radius = ballSize * .78, cx = ball.x + ball.width / 2, cy = ball.y + ball.height / 2;
       const orb = ctx.createRadialGradient(cx - radius * .35, cy - radius * .4, 1, cx, cy, radius);

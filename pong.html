@@ -60,6 +60,7 @@
         const overlayCopy = document.getElementById('overlayCopy');
         const modeButtons = document.getElementById('modeButtons');
         const paddleWidth = 16, paddleHeight = 112, ballSize = 16, paddleSpeed = 7, aiSpeed = 4.3, winningScore = 5;
+        const initialBallSpeed = 5.2, speedIncreasePerHit = .35, maxBallSpeed = 12;
         const keys = { up: false, down: false, w: false, s: false };
         let rightPaddle, leftPaddle, ball, rightScore = 0, leftScore = 0, playing = false, mode = 'ai', lastFrame = 0;
 
@@ -67,7 +68,8 @@
         function resetPositions(direction = 1) {
             rightPaddle = { x: canvas.width - paddleWidth - 18, y: (canvas.height - paddleHeight) / 2, width: paddleWidth, height: paddleHeight };
             leftPaddle = { x: 18, y: (canvas.height - paddleHeight) / 2, width: paddleWidth, height: paddleHeight };
-            ball = { x: (canvas.width - ballSize) / 2, y: (canvas.height - ballSize) / 2, width: ballSize, height: ballSize, dx: 5.2 * direction, dy: (Math.random() * 4 - 2) || 1.5 };
+            const verticalSpeed = (Math.random() * 4 - 2) || 1.5;
+            ball = { x: (canvas.width - ballSize) / 2, y: (canvas.height - ballSize) / 2, width: ballSize, height: ballSize, dx: initialBallSpeed * direction, dy: verticalSpeed };
         }
         function startGame(selectedMode) {
             mode = selectedMode;
@@ -102,7 +104,11 @@
         function intersects(a, b) { return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y; }
         function bounceFromPaddle(paddle, direction) {
             const impact = (ball.y + ball.height / 2 - (paddle.y + paddle.height / 2)) / (paddle.height / 2);
-            ball.dx = direction * Math.min(Math.abs(ball.dx) * 1.04, 9); ball.dy = impact * 6.2;
+            const currentSpeed = Math.hypot(ball.dx, ball.dy);
+            const nextSpeed = Math.min(currentSpeed + speedIncreasePerHit, maxBallSpeed);
+            const angle = clamp(impact, -1, 1) * (Math.PI / 3);
+            ball.dx = direction * nextSpeed * Math.cos(angle);
+            ball.dy = nextSpeed * Math.sin(angle);
             ball.x = direction < 0 ? paddle.x - ball.width - 1 : paddle.x + paddle.width + 1;
         }
         function update(delta) {

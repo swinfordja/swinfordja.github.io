@@ -133,7 +133,7 @@
             overflow: hidden;
             border: 3px solid rgba(255,255,255,.95);
             border-radius: 21px;
-            background: #000;
+            background: linear-gradient(145deg, #70ddf5, #138cbf 58%, #0879a7);
             box-shadow: 0 14px 32px rgba(21,92,128,.32), 0 0 28px rgba(255,255,255,.55), inset 0 0 16px rgba(116,223,255,.16);
         }
 
@@ -143,7 +143,7 @@
             height: auto;
             max-height: calc(100vh - 210px);
             object-fit: contain;
-            background: radial-gradient(circle at 50% 50%, #103f5e 0, #061a29 58%, #02070b 100%);
+            background: linear-gradient(180deg, #63d8ed, #149ec5 58%, #55d5c2);
         }
 
         @media (max-width: 600px) {
@@ -215,22 +215,140 @@
         }
 
         function draw() {
-            ctx.fillStyle = '#061a29';
+            // A bright lagoon-like playfield, with glassy sunlight and a soft green shallows.
+            const water = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            water.addColorStop(0, '#9af4ff');
+            water.addColorStop(.14, '#4bd5ed');
+            water.addColorStop(.58, '#138fbd');
+            water.addColorStop(1, '#47cfb5');
+            ctx.fillStyle = water;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            ctx.setLineDash([12, 12]);
-            ctx.beginPath();
-            ctx.moveTo(canvas.width / 2, 0);
-            ctx.lineTo(canvas.width / 2, canvas.height);
-            ctx.strokeStyle = 'rgba(224, 251, 255, .75)';
+            const sunGlow = ctx.createRadialGradient(400, 40, 10, 400, 40, 520);
+            sunGlow.addColorStop(0, 'rgba(255,255,255,.43)');
+            sunGlow.addColorStop(.38, 'rgba(190,255,255,.12)');
+            sunGlow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = sunGlow;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Shimmering water highlights.
+            ctx.save();
+            ctx.globalAlpha = .18;
+            ctx.strokeStyle = '#eaffff';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 9; i++) {
+                const y = 44 + i * 66;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.bezierCurveTo(180, y - 18, 270, y + 18, 420, y);
+                ctx.bezierCurveTo(560, y - 14, 680, y + 15, 800, y - 3);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // A soft inset glass edge frames the water court.
+            ctx.save();
+            ctx.strokeStyle = 'rgba(230,255,255,.62)';
             ctx.lineWidth = 3;
+            ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+            ctx.strokeStyle = 'rgba(5,94,137,.25)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(19, 19, canvas.width - 38, canvas.height - 38);
+            ctx.restore();
+
+            // Bubble-like court markers.
+            ctx.save();
+            ctx.globalAlpha = .42;
+            for (const [x, y, radius] of [[85, 105, 5], [710, 150, 7], [95, 475, 8], [690, 440, 4], [345, 90, 4], [470, 520, 6]]) {
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#eaffff';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(x - radius * .28, y - radius * .3, radius * .28, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Glowing dotted center line and center bubble.
+            ctx.save();
+            ctx.setLineDash([9, 15]);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 28);
+            ctx.lineTo(canvas.width / 2, canvas.height - 28);
+            ctx.strokeStyle = 'rgba(239,255,255,.86)';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = 'rgba(255,255,255,.9)';
+            ctx.shadowBlur = 12;
             ctx.stroke();
             ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 54, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(218,255,255,.36)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
 
-            ctx.fillStyle = '#f7ffff';
-            ctx.fillRect(playerPaddle.x, playerPaddle.y, playerPaddle.width, playerPaddle.height);
-            ctx.fillRect(aiPaddle.x, aiPaddle.y, aiPaddle.width, aiPaddle.height);
-            ctx.fillRect(ball.x, ball.y, ball.width, ball.height);
+            drawPaddle(playerPaddle, '#d5ffff', '#25c9ed', '#087da9');
+            drawPaddle(aiPaddle, '#f2ffd0', '#8eea75', '#24a98a');
+            drawBall(ball);
+        }
+
+        function drawPaddle(paddle, highlight, middle, shadow) {
+            const { x, y, width, height } = paddle;
+            const radius = Math.min(width / 2, 8);
+            const gradient = ctx.createLinearGradient(x, y, x + width, y + height);
+            gradient.addColorStop(0, highlight);
+            gradient.addColorStop(.28, middle);
+            gradient.addColorStop(1, shadow);
+
+            ctx.save();
+            ctx.shadowColor = middle;
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, width, height, radius);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.shadowColor = 'transparent';
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,255,255,.92)';
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.roundRect(x + 3, y + 5, Math.max(2, width - 6), Math.max(8, height * .38), Math.max(2, radius - 2));
+            ctx.fillStyle = 'rgba(255,255,255,.3)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawBall(ball) {
+            const radius = Math.max(ball.width, ball.height) * .78;
+            const cx = ball.x + ball.width / 2;
+            const cy = ball.y + ball.height / 2;
+            const orb = ctx.createRadialGradient(cx - radius * .35, cy - radius * .4, 1, cx, cy, radius);
+            orb.addColorStop(0, '#ffffff');
+            orb.addColorStop(.28, '#edffff');
+            orb.addColorStop(.62, '#a7f7ff');
+            orb.addColorStop(1, '#38c8e9');
+
+            ctx.save();
+            ctx.shadowColor = '#eaffff';
+            ctx.shadowBlur = 28;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = orb;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = 'rgba(255,255,255,.95)';
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(cx - radius * .12, cy - radius * .48, radius * .34, radius * .16, -.35, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,.9)';
+            ctx.fill();
+            ctx.restore();
         }
 
         requestAnimationFrame(gameLoop);

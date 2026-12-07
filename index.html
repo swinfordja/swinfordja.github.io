@@ -8,148 +8,68 @@
   <style>
     :root { color-scheme: light; --navy: #07375f; }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
     body {
-      min-height: 100vh;
-      margin: 0;
-      overflow-x: hidden;
-      color: var(--navy);
+      min-height: 100vh; margin: 0; padding: 22px; color: var(--navy);
       font-family: "Trebuchet MS", "Segoe UI", sans-serif;
-      background-color: #83d6ff;
-      background-image:
-        radial-gradient(ellipse at 50% 108%, rgba(52,150,42,.95) 0 15%, transparent 15.3%),
-        radial-gradient(ellipse at 3% 106%, #b8e95e 0 17%, transparent 17.3%),
-        radial-gradient(ellipse at 98% 105%, #8dd344 0 22%, transparent 22.3%),
-        radial-gradient(ellipse at 82% 17%, rgba(255,255,255,.82) 0 5%, transparent 5.2%),
-        radial-gradient(ellipse at 14% 18%, rgba(255,255,255,.9), transparent 19%),
-        linear-gradient(180deg, #39aef7 0%, #9de7ff 47%, #e8fbff 67%, #a9e766 100%);
+      background: radial-gradient(ellipse at 12% 18%, rgba(255,255,255,.9), transparent 25%),
+        radial-gradient(ellipse at 88% 90%, #a9e766 0 15%, transparent 42%),
+        linear-gradient(180deg, #39aef7, #b8f1ff 65%, #eaffd3);
       background-attachment: fixed;
-      animation: sky-shimmer 18s ease-in-out infinite alternate;
     }
-    body::before, body::after { position: fixed; z-index: -1; content: ""; pointer-events: none; }
-    body::before {
-      inset: 0;
-      opacity: .68;
-      background-image:
-        radial-gradient(circle, rgba(255,255,255,.98) 1.5px, transparent 2.4px),
-        radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.9px),
-        linear-gradient(115deg, transparent 47%, rgba(255,255,255,.13) 49%, transparent 51%);
-      background-size: 72px 72px, 43px 43px, 100% 100%;
-      background-position: 0 0, 21px 16px, center;
-      mask-image: linear-gradient(to bottom, black, transparent 90%);
-    }
-    body::after {
-      width: 42rem; height: 42rem; top: -25rem; left: calc(50% - 21rem);
-      border: 1px solid rgba(255,255,255,.72); border-radius: 50%;
-      box-shadow: 0 0 0 24px rgba(255,255,255,.12), 0 0 0 52px rgba(255,255,255,.08), 0 0 90px 70px rgba(99,200,255,.22);
-    }
-    a { color: inherit; }
-    .page {
-      position: relative; width: min(1160px, calc(100% - 34px)); margin: 25px auto; overflow: hidden;
-      border: 2px solid rgba(255,255,255,.9); border-radius: 34px;
-      background: linear-gradient(135deg, rgba(255,255,255,.49), rgba(160,229,255,.22) 45%, rgba(209,255,173,.23));
-      box-shadow: 0 35px 100px rgba(9,70,125,.42), 0 0 0 7px rgba(255,255,255,.16), 0 0 55px 12px rgba(103,229,255,.55), inset 0 3px 0 rgba(255,255,255,.98), inset 0 -3px 0 rgba(26,131,176,.25);
-      backdrop-filter: blur(35px) saturate(1.9); -webkit-backdrop-filter: blur(35px) saturate(1.9); isolation: isolate;
-    }
-    .page::before, .page::after {
-      position: absolute; z-index: 4; inset: 8px; border: 1px solid rgba(255,255,255,.58);
-      border-radius: 27px; content: ""; pointer-events: none;
-    }
-    .page::after { inset: 15px; border-color: rgba(146,245,255,.27); border-radius: 22px; box-shadow: inset 0 0 28px rgba(255,255,255,.2), 0 0 30px rgba(255,255,255,.12); }
-    header {
-      position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 20px;
-      padding: 18px 28px; border-bottom: 1px solid rgba(255,255,255,.9);
-      background: linear-gradient(125deg, rgba(255,255,255,.82), rgba(190,243,255,.52) 48%, rgba(229,255,191,.45));
-      box-shadow: 0 12px 35px rgba(42,142,184,.2), inset 0 2px 0 white, inset 0 -1px 0 rgba(255,255,255,.55);
-      backdrop-filter: blur(30px) saturate(2); -webkit-backdrop-filter: blur(30px) saturate(2);
-    }
-    .logo { display: flex; align-items: center; gap: 11px; min-width: 46px; min-height: 46px; }
-    .logo-orb {
-      position: relative; display: inline-block; width: 46px; height: 46px; flex: 0 0 auto; overflow: hidden;
-      border: 2px solid white; border-radius: 50%;
-      background: radial-gradient(circle at 34% 24%, white 0 8%, transparent 9%), radial-gradient(ellipse at 28% 22%, #d7ff89, transparent 35%), linear-gradient(145deg, #b9f650 15%, #28bc7c 68%, #087e73);
-      box-shadow: 0 0 0 5px rgba(255,255,255,.35), 0 5px 18px rgba(14,101,134,.42), 0 0 28px rgba(117,255,210,.8), inset -6px -9px 13px rgba(0,89,82,.35), inset 2px 2px 8px white;
-      animation: orb-glow 3s ease-in-out infinite alternate;
-    }
-    nav { display: flex; flex-wrap: wrap; gap: 12px; }
-    nav a {
-      min-width: 48px; min-height: 44px; padding: 9px 16px; border: 1px solid rgba(255,255,255,.95); border-radius: 999px;
-      background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(191,238,255,.48) 55%, rgba(218,255,181,.4));
-      box-shadow: 0 8px 18px rgba(15,116,168,.19), 0 0 16px rgba(255,255,255,.55), inset 0 2px 0 white, inset 0 -2px 5px rgba(37,161,205,.12);
-      backdrop-filter: blur(22px) saturate(1.8); text-decoration: none;
-      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
-    }
-    nav a:hover, nav a:focus-visible { outline: 2px solid white; outline-offset: 3px; background: linear-gradient(145deg, white, rgba(210,255,184,.8)); transform: translateY(-4px) scale(1.04); }
-    .ticker { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 24px; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.8); background: linear-gradient(90deg, rgba(116,229,255,.65), rgba(255,255,255,.74), rgba(191,255,132,.58), rgba(255,190,255,.34)); }
-    .ticker .status-light { width: 12px; height: 12px; flex: 0 0 auto; border: 2px solid white; border-radius: 50%; background: #7ee044; box-shadow: 0 0 9px #75e34b, 0 0 22px #a5ff63, 0 0 36px rgba(105,255,103,.7); }
-    main { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(310px, .68fr); min-height: 550px; }
-    .hero { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 550px; padding: 66px clamp(30px, 7vw, 82px); overflow: hidden; border-right: 1px solid rgba(255,255,255,.88); background: radial-gradient(ellipse at 84% 18%, rgba(255,255,255,.95) 0 4%, transparent 4.2%), radial-gradient(ellipse at 8% 82%, rgba(210,255,168,.42), transparent 30%), linear-gradient(145deg, rgba(255,255,255,.52), rgba(128,219,255,.4) 45%, rgba(215,255,172,.38)); box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 0 70px rgba(255,255,255,.22); isolation: isolate; }
-    .hero-copy { position: relative; z-index: 2; }
-    .games-title { max-width: 760px; margin: 0 0 30px; color: #06375f; font-family: "Arial Black", "Trebuchet MS", "Segoe UI", sans-serif; font-size: clamp(2.8rem, 7vw, 6.4rem); font-weight: 1000; line-height: .96; letter-spacing: -.075em; -webkit-text-stroke: 1px rgba(255,255,255,.95); text-shadow: 0 2px 0 white, 0 5px 0 rgba(255,255,255,.78), 0 9px 18px rgba(5,73,125,.32), 0 0 34px rgba(255,255,255,.8); }
-    .hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-    .pill-button { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 200px; min-height: 58px; padding: 11px 20px; border: 2px solid rgba(255,255,255,.96); border-radius: 999px; color: #07375f; font-size: 1.08rem; font-weight: 900; letter-spacing: .04em; background: linear-gradient(145deg, rgba(255,255,255,.92), rgba(83,198,255,.62) 56%, rgba(188,255,141,.48)); box-shadow: 0 10px 24px rgba(12,104,161,.24), inset 0 3px 0 white; text-decoration: none; transition: transform .2s ease, filter .2s ease; }
-    .pill-button.secondary { background: linear-gradient(145deg, rgba(255,255,255,.94), rgba(200,242,139,.68) 58%, rgba(255,207,109,.42)); }
-    .pill-button:hover, .pill-button:focus-visible { outline: 3px solid white; outline-offset: 4px; filter: brightness(1.12) saturate(1.2); transform: translateY(-5px) scale(1.05); }
-    .bubble { position: absolute; z-index: 1; border: 2px solid rgba(255,255,255,.98); border-radius: 50%; background: radial-gradient(circle at 31% 25%, white 0 6%, rgba(218,250,255,.95) 12%, rgba(128,215,255,.56) 36%, rgba(255,255,255,.2) 68%); pointer-events: none; }
-    .bubble.one { top: 11%; right: 12%; width: 102px; height: 102px; }
-    .bubble.two { right: 31%; bottom: 13%; width: 52px; height: 52px; }
-    .bubble.three { top: 35%; right: 8%; width: 27px; height: 27px; }
-    .sun-disc { position: absolute; top: 48px; right: 44px; width: 70px; height: 70px; border: 3px solid rgba(255,255,255,.98); border-radius: 50%; background: linear-gradient(145deg, #fffcc4, #ffdb65 65%, #ffad45); }
-    .side { display: grid; grid-template-rows: 1fr 1fr; background: rgba(241,252,255,.27); }
-    .panel { position: relative; padding: 27px 25px; overflow: hidden; border-left: 1px solid rgba(255,255,255,.35); background: linear-gradient(145deg, rgba(255,255,255,.76), rgba(183,238,255,.43) 58%, rgba(190,255,153,.28)); }
-    .panel + .panel { border-top: 1px solid rgba(255,255,255,.92); background: linear-gradient(145deg, rgba(224,255,190,.58), rgba(255,255,255,.72) 54%, rgba(183,234,255,.4)); }
-    .panel h2 { min-height: 28px; margin: 0 0 16px; }
-    .card { position: relative; z-index: 1; display: block; min-height: 54px; margin: 12px 0; overflow: hidden; border: 2px solid rgba(255,255,255,.9); border-radius: 19px; background: linear-gradient(145deg, rgba(255,255,255,.85), rgba(208,244,255,.5) 55%, rgba(219,255,181,.4)); text-decoration: none; }
-    footer { min-height: 56px; border-top: 1px solid rgba(255,255,255,.92); background: linear-gradient(90deg, rgba(171,239,255,.64), rgba(255,255,255,.82), rgba(191,247,153,.56)); }
-    .bubble-bounce { animation: bubble-bounce 560ms cubic-bezier(.28,1.65,.55,1) both; }
-    @keyframes bubble-bounce { 0% { transform: scale(1); } 35% { transform: scale(1.12,.89); } 62% { transform: scale(.93,1.1); } 100% { transform: scale(1); } }
-    @keyframes sky-shimmer { from { background-position: 0 0; } to { background-position: 0 18px; } }
-    @keyframes orb-glow { from { filter: brightness(1); } to { filter: brightness(1.14) saturate(1.2); } }
-    @media (max-width: 760px) {
-      .page { width: min(100% - 20px, 620px); margin: 10px auto; }
-      header { align-items: flex-start; flex-direction: column; padding: 16px 20px; }
-      nav { width: 100%; } nav a { flex: 1; }
-      main { grid-template-columns: 1fr; }
-      .hero { min-height: 500px; padding: 76px 30px 60px; border-right: 0; border-bottom: 1px solid rgba(255,255,255,.85); }
-      .games-title { font-size: clamp(2.7rem, 12vw, 5rem); }
-    }
+    .page { width: min(1050px, 100%); min-height: calc(100vh - 44px); margin: auto; overflow: hidden; border: 2px solid rgba(255,255,255,.9); border-radius: 34px; background: linear-gradient(135deg,rgba(255,255,255,.5),rgba(160,229,255,.24),rgba(209,255,173,.28)); box-shadow: 0 30px 90px #155b8566, inset 0 3px white; backdrop-filter: blur(25px) saturate(1.7); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:20px 30px; background:linear-gradient(120deg,#ffffffd9,#bdf2ff99,#eaffc488); border-bottom:1px solid white; }
+    .logo { display:flex; align-items:center; gap:13px; font-weight:900; letter-spacing:.08em; }
+    .orb { width:46px; height:46px; border:2px solid white; border-radius:50%; background:radial-gradient(circle at 30% 23%,white 0 8%,transparent 10%),linear-gradient(145deg,#c7ff70,#28bc7c 65%,#168bc2); box-shadow:0 0 0 5px #ffffff55,0 5px 18px #146a8a66,inset -5px -7px 10px #00595255; }
+    nav { display:flex; flex-wrap:wrap; gap:10px; }
+    nav a,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 19px; border:1px solid white; border-radius:999px; color:inherit; font-weight:800; text-decoration:none; background:linear-gradient(145deg,#fffffff0,#bfeeffa8 58%,#daffb566); box-shadow:0 8px 18px #0f74a833,inset 0 2px white; transition:transform .2s,filter .2s; }
+    nav a:hover,.button:hover,nav a:focus-visible,.button:focus-visible { transform:translateY(-3px); filter:brightness(1.08); outline:3px solid white; outline-offset:3px; }
+    .ticker { display:flex; align-items:center; gap:11px; padding:12px 28px; border-bottom:1px solid white; background:#ffffff55; font-size:.9rem; }
+    .light { width:12px; height:12px; border:2px solid white; border-radius:50%; background:#7ee044; box-shadow:0 0 15px #8df34c; }
+    main { display:grid; grid-template-columns:1.35fr .8fr; min-height:540px; }
+    .hero { position:relative; display:flex; align-items:center; min-height:540px; padding:65px clamp(28px,7vw,80px); overflow:hidden; border-right:1px solid #ffffff99; }
+    .hero-copy { position:relative; z-index:1; }
+    h1 { max-width:650px; margin:0 0 18px; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(3rem,7vw,6.2rem); line-height:.94; letter-spacing:-.06em; text-shadow:0 3px 0 white,0 9px 22px #176e9c44; }
+    .intro { max-width:440px; margin:0 0 27px; font-size:1.12rem; line-height:1.6; }
+    .actions { display:flex; flex-wrap:wrap; gap:12px; }
+    .button { min-width:155px; min-height:55px; font-size:1.05rem; background:linear-gradient(145deg,#ffffffed,#c8f28bb0 58%,#ffcf6d6b); }
+    .button.primary { color:#064464; background:linear-gradient(145deg,#fff,#a9f3ff 48%,#baff75); }
+    .bubble { position:absolute; border:2px solid #ffffffeb; border-radius:50%; background:radial-gradient(circle at 30% 23%,white 0 8%,#d7faff 10% 27%,#72dcf588 52%,#fff5 72%); box-shadow:inset -12px -16px 24px #2584af33,0 12px 26px #287fa933; }
+    .bubble.one { width:100px;height:100px;right:13%;top:12%; }.bubble.two { width:54px;height:54px;right:31%;bottom:13%; }.bubble.three { width:28px;height:28px;right:8%;top:37%; }
+    .side { display:grid; grid-template-rows:1fr 1fr; background:#f1fcff44; }
+    .panel { padding:30px 27px; background:linear-gradient(145deg,#ffffffb8,#b7eeff70); }
+    .panel + .panel { border-top:1px solid white; background:linear-gradient(145deg,#e0ffbe99,#ffffffaa,#b7eaff66); }
+    h2 { margin:0 0 10px; }
+    .panel p { line-height:1.55; }
+    footer { padding:16px 28px; border-top:1px solid white; background:#ffffff77; }
+    @media(max-width:720px) { body{padding:10px}.page{min-height:calc(100vh - 20px);border-radius:25px} header{align-items:flex-start;flex-direction:column;padding:17px 20px} nav a{flex:1} main{grid-template-columns:1fr}.hero{min-height:490px;padding:70px 28px;border-right:0;border-bottom:1px solid white} .side{grid-template-rows:auto auto}.intro{font-size:1rem} }
   </style>
 </head>
 <body>
   <div class="page">
     <header>
-      <div class="logo" role="img" aria-label="Logo"><span class="logo-orb" aria-hidden="true"></span></div>
-      <nav aria-label="Main navigation"><a href="#about" aria-label="About"></a><a href="#work" aria-label="Work"></a><a href="#contact" aria-label="Contact"></a></nav>
+      <div class="logo"><span class="orb" aria-hidden="true"></span><span>GAMES · PLAY LAB</span></div>
+      <nav aria-label="Main navigation"><a href="#games">Games</a><a href="#about">About</a></nav>
     </header>
-    <div class="ticker" aria-label="Status"><span class="status-light" aria-hidden="true"></span><span class="ticker-track"></span></div>
+    <div class="ticker"><span class="light" aria-hidden="true"></span><span>All systems sunny · Pick a game and play</span></div>
     <main>
-      <section class="hero" id="about">
-        <div class="sun-disc" aria-hidden="true"></div><div class="bubble one" aria-hidden="true"></div><div class="bubble two" aria-hidden="true"></div><div class="bubble three" aria-hidden="true"></div>
+      <section class="hero" id="games">
+        <span class="bubble one" aria-hidden="true"></span><span class="bubble two" aria-hidden="true"></span><span class="bubble three" aria-hidden="true"></span>
         <div class="hero-copy">
-          <h1 class="games-title">Main Games Page</h1>
-          <div class="hero-actions">
-            <a class="pill-button" href="#work" aria-label="Snake">Snake</a>
-            <a class="pill-button" href="#contact" aria-label="Zombies">Zombies</a>
-            <a class="pill-button secondary" href="pong.html" aria-label="Pong">Pong</a>
+          <h1>Main Games Page</h1>
+          <p class="intro">A little collection of games in a bright, bubbly world. Choose your next challenge.</p>
+          <div class="actions">
+            <a class="button" href="#games" aria-label="Snake game">Snake</a>
+            <a class="button primary" href="zombies.html" aria-label="Play Zombies">Zombies</a>
+            <a class="button" href="pong.html" aria-label="Pong game">Pong</a>
           </div>
         </div>
       </section>
-      <aside class="side">
-        <section class="panel" id="work"><h2></h2><a class="card" href="#" aria-label="Project One"></a><a class="card" href="#" aria-label="Project Two"></a><a class="card" href="#" aria-label="Project Three"></a></section>
-        <section class="panel" id="contact"><h2></h2><a class="card" href="mailto:swinfordja@hendricks.k12.in.us" aria-label="Send email"></a><a class="card" href="https://github.com/swinfordja" aria-label="GitHub"></a></section>
+      <aside class="side" id="about">
+        <section class="panel"><h2>Today's adventure</h2><p>Head into the garden, keep moving, and see how long you can survive the zombie rush.</p><a class="button primary" href="zombies.html">Enter the garden</a></section>
+        <section class="panel"><h2>Ready, player?</h2><p>Use your keyboard or the on-screen controls to jump straight into the action.</p></section>
       </aside>
     </main>
-    <footer><span></span><span></span></footer>
+    <footer>Made for sunny days and high scores.</footer>
   </div>
-  <script>
-    document.addEventListener("click", (event) => {
-      const target = event.target.closest("a, .logo, .hero, .panel, h1, h2, p, footer span");
-      if (!target) return;
-      target.classList.remove("bubble-bounce");
-      void target.offsetWidth;
-      target.classList.add("bubble-bounce");
-      target.addEventListener("animationend", () => target.classList.remove("bubble-bounce"), { once: true });
-    });
-  </script>
 </body>
 </html>

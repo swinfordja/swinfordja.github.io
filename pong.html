@@ -55,15 +55,16 @@
     const overlayCopy = document.getElementById('overlayCopy');
     const modeButtons = document.getElementById('modeButtons');
     const paddleWidth = 19, paddleHeight = 124, ballSize = 16;
-    const paddleSpeed = 9, aiSpeed = 6, winningScore = 5;
-    const initialBallSpeed = 5.2, speedIncreasePerHit = .35, maxBallSpeed = 12;
+    const paddleSpeed = 12, aiSpeed = 8, winningScore = 5;
+    const initialBallSpeed = 7, speedIncreasePerHit = .45, maxBallSpeed = 16;
+    const maxPaddleBounceAngle = Math.PI * .39;
     const hitsPerSplit = 10, maxBalls = 6, trailLength = 6;
     const keys = { up: false, down: false, w: false, s: false };
     const court = document.createElement('canvas');
     court.width = canvas.width; court.height = canvas.height;
     const courtCtx = court.getContext('2d');
     let rightPaddle, leftPaddle, balls = [], rightScore = 0, leftScore = 0;
-    let paddleHits = 0, playing = false, mode = 'ai', lastFrame = 0, frameRequest = null;
+    let paddleHits = 0, paddleSpeedBallSpeed = initialBallSpeed, playing = false, mode = 'ai', lastFrame = 0, frameRequest = null;
 
     function drawCourt() {
       const water = courtCtx.createLinearGradient(0, 0, 0, court.height);
@@ -88,7 +89,7 @@
     }
     function resetPositions(direction = 1) {
       rightPaddle = makePaddle(canvas.width - paddleWidth - 18); leftPaddle = makePaddle(18);
-      balls = [makeBall(undefined, undefined, direction)]; paddleHits = 0;
+      balls = [makeBall(undefined, undefined, direction)]; paddleHits = 0; paddleSpeedBallSpeed = initialBallSpeed;
     }
     function startGame(selectedMode) {
       mode = selectedMode;
@@ -120,7 +121,8 @@
       return fastest;
     }
     function getScaledPaddleSpeed(baseSpeed) {
-      return baseSpeed * (getFastestBallSpeed() / initialBallSpeed);
+      paddleSpeedBallSpeed = Math.max(paddleSpeedBallSpeed, getFastestBallSpeed());
+      return baseSpeed * (paddleSpeedBallSpeed / initialBallSpeed);
     }
     function spawnExtraBall(source) {
       if (balls.length >= maxBalls) return;
@@ -131,10 +133,11 @@
     function bounceFromPaddle(ball, paddle, direction) {
       const incomingSpeed = Math.hypot(ball.dx, ball.dy) || initialBallSpeed;
       const speed = Math.min(incomingSpeed + speedIncreasePerHit, maxBallSpeed);
-      const scale = speed / incomingSpeed;
+      const impact = clamp((ball.y + ball.height / 2 - (paddle.y + paddle.height / 2)) / (paddle.height / 2), -1, 1);
+      const angle = impact * maxPaddleBounceAngle;
 
-      ball.dx = direction * Math.abs(ball.dx) * scale;
-      ball.dy *= scale;
+      ball.dx = direction * speed * Math.cos(angle);
+      ball.dy = speed * Math.sin(angle);
       ball.x = direction < 0 ? paddle.x - ball.width - 1 : paddle.x + paddle.width + 1;
       paddle.bounce = 1; paddle.hitSide = direction < 0 ? 1 : -1;
       if (++paddleHits % hitsPerSplit === 0) spawnExtraBall(ball);

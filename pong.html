@@ -39,7 +39,7 @@
       <canvas id="gameCanvas" width="800" height="600" aria-label="Pong. Choose a mode; use the up and down arrow keys to control the right paddle."></canvas>
       <div class="start-overlay" id="startOverlay">
         <h2 class="overlay-title" id="overlayTitle">Choose your mode</h2>
-        <p class="overlay-copy" id="overlayCopy">First to 5 points wins. Every 10 paddle hits, a ball splits into two!</p>
+        <p class="overlay-copy" id="overlayCopy">Keep scoring points—there is no score limit!</p>
         <div class="mode-buttons" id="modeButtons">
           <button class="mode-button" type="button" data-mode="ai">Vs AI</button>
           <button class="mode-button secondary" type="button" data-mode="player">Vs Player</button>
@@ -55,7 +55,7 @@
     const overlayCopy = document.getElementById('overlayCopy');
     const modeButtons = document.getElementById('modeButtons');
     const paddleWidth = 19, paddleHeight = 124, ballSize = 16;
-    const paddleSpeed = 12, aiSpeed = 8, winningScore = 5;
+    const paddleSpeed = 12, aiSpeed = 8;
     const initialBallSpeed = 7, speedIncreasePerHit = .45, maxBallSpeed = 16;
     const maxPaddleBounceAngle = Math.PI * .39;
     const hitsPerSplit = 10, maxBalls = 6, trailLength = 6;
@@ -93,16 +93,11 @@
     }
     function startGame(selectedMode) {
       mode = selectedMode;
-      if (rightScore >= winningScore || leftScore >= winningScore) rightScore = leftScore = 0;
+      rightScore = 0; leftScore = 0;
       resetPositions(Math.random() < .5 ? -1 : 1); clearKeys(); playing = true; lastFrame = 0; overlay.hidden = true;
       if (frameRequest === null) frameRequest = requestAnimationFrame(gameLoop);
     }
     modeButtons.addEventListener('click', event => { const button = event.target.closest('[data-mode]'); if (button) startGame(button.dataset.mode); });
-    function finishGame(winner) {
-      playing = false; clearKeys(); overlayTitle.textContent = winner === 'right' ? 'Right player wins!' : 'Left player wins!';
-      overlayCopy.textContent = `Final score: ${leftScore} – ${rightScore}. Choose a mode to play again.`;
-      modeButtons.hidden = false; overlay.hidden = false;
-    }
     window.addEventListener('keydown', event => {
       if (['ArrowUp', 'ArrowDown', 'w', 'W', 's', 'S'].includes(event.key)) event.preventDefault();
       if (event.key === 'ArrowUp') keys.up = true; if (event.key === 'ArrowDown') keys.down = true;
@@ -168,11 +163,9 @@
         if (ball.dx < 0 && intersects(ball, leftPaddle)) bounceFromPaddle(ball, leftPaddle, 1);
         if (ball.x + ball.width < 0) {
           rightScore++;
-          if (rightScore >= winningScore) { finishGame('right'); break; }
           Object.assign(ball, makeBall(undefined, undefined, -1));
         } else if (ball.x > canvas.width) {
           leftScore++;
-          if (leftScore >= winningScore) { finishGame('left'); break; }
           Object.assign(ball, makeBall(undefined, undefined, 1));
         }
         if (playing) { ball.trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 }); if (ball.trail.length > trailLength) ball.trail.shift(); }

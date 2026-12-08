@@ -6,148 +6,100 @@
   <meta name="theme-color" content="#76d8ff">
   <title>Zombies · Garden Defense</title>
   <style>
-    :root { color-scheme: light; --ink:#07375f; --glass:rgba(255,255,255,.72); }
+    :root { color-scheme: light; --ink:#07375f; }
     * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; padding:18px; color:var(--ink); font-family:"Trebuchet MS","Segoe UI",sans-serif; background:radial-gradient(ellipse at 10% 8%,#fff 0 2%,transparent 26%),linear-gradient(180deg,#42b8f5,#b5f1ff 61%,#d9f9b1); }
-    .shell { width:min(1040px,100%); margin:auto; padding:16px; border:2px solid #ffffffeb; border-radius:30px; background:linear-gradient(135deg,#ffffffa6,#a7eaff77 55%,#dcffb177); box-shadow:0 24px 70px #12628b55,inset 0 3px white; backdrop-filter:blur(20px) saturate(1.5); }
-    header { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:4px 5px 14px; }
-    h1 { margin:0; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(1.45rem,4vw,2.4rem); letter-spacing:-.04em; text-shadow:0 2px white; }
-    .back,.restart { display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:9px 16px; border:1px solid white; border-radius:999px; color:inherit; font:700 1rem inherit; text-decoration:none; cursor:pointer; background:linear-gradient(145deg,#fff,#c7f1ff 62%,#d9ffad); box-shadow:0 5px 14px #17699433,inset 0 2px white; }
-    .back:hover,.restart:hover { transform:translateY(-2px); }
+    body { min-height:100vh; margin:0; padding:18px; color:var(--ink); font-family:"Trebuchet MS","Segoe UI",sans-serif; background:linear-gradient(180deg,#42b8f5,#b5f1ff 61%,#d9f9b1); }
+    .shell { width:min(1040px,100%); margin:auto; padding:16px; border:2px solid white; border-radius:30px; background:#ffffff88; box-shadow:0 24px 70px #12628b55; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:4px 5px 14px; }
+    h1 { margin:0; font-size:clamp(1.45rem,4vw,2.4rem); }
+    button,.back { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 18px; border:2px solid white; border-radius:999px; color:var(--ink); font:700 1rem "Trebuchet MS","Segoe UI",sans-serif; text-decoration:none; cursor:pointer; background:linear-gradient(145deg,#fff,#b9f4ff,#caff87); box-shadow:0 5px 14px #17699433; }
+    button:hover,.back:hover { filter:brightness(1.04); transform:translateY(-1px); }
+    #startButton { min-width:150px; font-size:1.1rem; }
     .hud { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin:0 0 12px; }
-    .stat { min-width:104px; padding:8px 14px; border:1px solid white; border-radius:17px; text-align:center; background:#ffffff9c; box-shadow:0 5px 14px #146b8d22,inset 0 2px white; }
+    .stat { min-width:104px; padding:8px 14px; border:1px solid white; border-radius:17px; text-align:center; background:#ffffffbb; }
     .stat strong { display:block; font-size:1.1rem; }
-    .stat small { opacity:.76; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-    .health-track { width:105px; height:9px; margin:5px auto 0; overflow:hidden; border:1px solid #fff; border-radius:9px; background:#9bcbd7; }
-    .health-fill { width:100%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ff7182,#ffcc68,#78df68); transition:width .2s; }
-    .game-wrap { position:relative; overflow:hidden; border:3px solid white; border-radius:22px; background:#9be7bf; box-shadow:0 10px 28px #145e7633,inset 0 0 0 1px #3eaa9b55; }
-    canvas { display:block; width:100%; height:min(66vh,620px); min-height:360px; touch-action:none; }
-    .overlay { position:absolute; inset:0; display:grid; place-items:center; padding:20px; background:#ddfaff65; backdrop-filter:blur(5px); }
-    .overlay[hidden] { display:none; }
-    .glass-card { max-width:470px; padding:25px clamp(20px,5vw,38px); border:2px solid white; border-radius:26px; text-align:center; background:linear-gradient(145deg,#ffffffed,#d8f8ffdf 55%,#e6ffd5e8); box-shadow:0 18px 45px #12618b44,inset 0 3px white; }
-    .glass-card h2 { margin:0 0 9px; font-size:clamp(1.6rem,5vw,2.5rem); }
-    .glass-card p { margin:0 0 18px; line-height:1.55; }
-    .restart { border:2px solid white; font-size:1.05rem; background:linear-gradient(145deg,#fff,#b9f4ff,#caff87); }
-    .help { display:flex; justify-content:center; gap:8px 20px; flex-wrap:wrap; padding:12px 5px 2px; text-align:center; font-size:.92rem; }
-    .help kbd { padding:2px 6px; border:1px solid #ffffff; border-radius:6px; background:#ffffffa8; box-shadow:0 2px 4px #145e7633; font:700 .88rem inherit; }
-    .mobile-controls { display:none; align-items:center; justify-content:center; gap:14px; padding-top:10px; }
-    .pad { display:grid; grid-template-columns:repeat(3,48px); grid-template-rows:repeat(2,42px); gap:4px; }
-    .control { border:1px solid white; border-radius:13px; color:var(--ink); font-size:1.1rem; font-weight:900; background:linear-gradient(145deg,#fff,#c2efff); box-shadow:0 4px 10px #17699433; touch-action:none; }
-    .control[data-dir="up"]{grid-column:2}.control[data-dir="left"]{grid-column:1;grid-row:2}.control[data-dir="down"]{grid-column:2;grid-row:2}.control[data-dir="right"]{grid-column:3;grid-row:2}
-    .attack { width:95px; height:70px; border-radius:22px; background:linear-gradient(145deg,#fff,#d5ff9f); }
-    @media(max-width:650px) { body{padding:8px}.shell{padding:10px;border-radius:22px}header{padding:3px 2px 12px}.hud{gap:6px}.stat{min-width:76px;padding:7px 9px}.stat small{font-size:.65rem}.stat strong{font-size:1rem}canvas{height:58vh;min-height:340px}.mobile-controls{display:flex}.help{font-size:.82rem} }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after{scroll-behavior:auto!important;transition:none!important} }
+    .game-wrap { position:relative; overflow:hidden; border:3px solid white; border-radius:22px; background:#9be7bf; }
+    canvas { display:block; width:100%; height:min(66vh,620px); min-height:360px; }
+    .help { padding:12px 5px 2px; text-align:center; }
+    @media(max-width:650px) { body{padding:8px}.shell{padding:10px}header{padding:3px 2px 12px}canvas{height:58vh;min-height:340px} }
   </style>
 </head>
 <body>
   <main class="shell">
-    <header><h1>🌿 Zombies: Garden Defense</h1><a class="back" href="index.html">← Main page</a></header>
+    <header>
+      <h1>🌿 Zombies: Garden Defense</h1>
+      <a class="back" href="index.html">← Main page</a>
+      <button id="startButton" type="button">Start game</button>
+    </header>
     <section class="hud" aria-label="Game status">
-      <div class="stat"><small>Wave</small><strong id="wave">1</strong></div>
-      <div class="stat"><small>Score</small><strong id="score">0</strong></div>
-      <div class="stat"><small>Garden health</small><strong id="healthText">100%</strong><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div>
-      <button class="restart" id="pauseButton" type="button">Pause</button>
+      <div class="stat">Score<strong id="score">0</strong></div>
+      <div class="stat">Garden health<strong id="health">100%</strong></div>
+      <button id="pauseButton" type="button">Pause</button>
     </section>
     <div class="game-wrap">
-      <canvas id="game" aria-label="Top-down zombie survival game. Move with WASD or arrow keys and swing your sword with space or click."></canvas>
-      <div class="overlay" id="overlay">
-        <div class="glass-card"><h2 id="overlayTitle">The garden needs you!</h2><p id="overlayText">Zombies are shambling in. Move around and swing your sword to protect this sunny little garden.</p><button class="restart" id="startButton" type="button">Start defending</button></div>
-      </div>
+      <canvas id="game" aria-label="Zombie survival game. Move with WASD or arrow keys; press Space to attack."></canvas>
     </div>
-    <div class="help"><span>Move: <kbd>WASD</kbd> / <kbd>↑↓←→</kbd></span><span>Sword: <kbd>SPACE</kbd> or click</span><span>Pause: <kbd>P</kbd></span></div>
-    <div class="mobile-controls" aria-label="Touch controls">
-      <div class="pad"><button class="control" data-dir="up" aria-label="Move up">▲</button><button class="control" data-dir="left" aria-label="Move left">◀</button><button class="control" data-dir="down" aria-label="Move down">▼</button><button class="control" data-dir="right" aria-label="Move right">▶</button></div>
-      <button class="control attack" id="touchAttack" aria-label="Swing sword">⚔ Swing</button>
-    </div>
+    <p class="help">Move: <strong>WASD</strong> or <strong>arrow keys</strong> · Attack: <strong>Space</strong> · Press <strong>Start game</strong> to begin</p>
   </main>
 <script>
 (() => {
   const canvas = document.querySelector('#game');
   const ctx = canvas.getContext('2d');
-  const overlay = document.querySelector('#overlay');
-  const title = document.querySelector('#overlayTitle');
-  const message = document.querySelector('#overlayText');
   const startButton = document.querySelector('#startButton');
   const pauseButton = document.querySelector('#pauseButton');
+  const scoreText = document.querySelector('#score');
+  const healthText = document.querySelector('#health');
   const keys = new Set();
-  const player = { x: 0, y: 0, radius: 15, speed: 220, face: -Math.PI / 2, swing: 0, cooldown: 0, invulnerable: 0 };
-  let width = 0, height = 0, dpr = 1, zombies = [], particles = [], score = 0, health = 100, wave = 1;
-  let running = false, gameOver = false, paused = false, spawnClock = 0, lastTime = 0, elapsed = 0, swingRequested = false;
-  const rand = (a,b) => a + Math.random() * (b-a);
+  let width = 0, height = 0, score = 0, health = 100, running = false, paused = false;
+  let player = {x:0,y:0}, zombies = [], last = 0, spawn = 0;
   function resize() {
-    const rect = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
-    width = rect.width; height = rect.height; ctx.setTransform(dpr,0,0,dpr,0,0);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    width = rect.width; height = rect.height;
     if (!player.x) { player.x = width/2; player.y = height/2; }
-    player.x = Math.min(width-player.radius-8, Math.max(player.radius+8,player.x));
-    player.y = Math.min(height-player.radius-8, Math.max(player.radius+8,player.y));
     draw();
   }
-  function drawBackground() {
-    const sky = ctx.createLinearGradient(0,0,0,height); sky.addColorStop(0,'#a6edcf'); sky.addColorStop(1,'#73d3ad'); ctx.fillStyle=sky; ctx.fillRect(0,0,width,height);
-    // Soft garden paths and glassy ponds
-    ctx.fillStyle='rgba(255,255,220,.28)'; ctx.beginPath(); ctx.ellipse(width*.5,height*.53,width*.42,Math.max(28,height*.12),-.15,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='rgba(99,213,235,.45)'; ctx.beginPath(); ctx.ellipse(width*.13,height*.2,Math.min(70,width*.14),35,-.3,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.65)'; ctx.lineWidth=2; ctx.beginPath(); ctx.ellipse(width*.13,height*.2,Math.min(70,width*.14),35,-.3,0,Math.PI*2); ctx.stroke();
-    for(let i=0;i<45;i++){ const x=(i*127.7+31)%width, y=(i*83.3+17)%height; ctx.fillStyle=i%2?'rgba(255,255,255,.32)':'rgba(255,240,143,.55)'; ctx.beginPath();ctx.arc(x,y,1.3+(i%3),0,Math.PI*2);ctx.fill(); }
-    // Decorative flower beds
-    for(let i=0;i<12;i++){const x=(i*97+42)%width,y=(i*139+75)%height; if(Math.hypot(x-width/2,y-height/2)<65)continue; ctx.fillStyle='#4dbd78';ctx.beginPath();ctx.ellipse(x,y,13,6,i,0,Math.PI*2);ctx.fill();ctx.fillStyle=i%2?'#fff5ae':'#fff';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}
+  function draw() {
+    if (!width || !height) return;
+    const sky = ctx.createLinearGradient(0,0,0,height);
+    sky.addColorStop(0,'#a6edcf'); sky.addColorStop(1,'#73d3ad');
+    ctx.fillStyle = sky; ctx.fillRect(0,0,width,height);
+    for (let i=0;i<38;i++) {
+      const x=(i*127.7+31)%width, y=(i*83.3+17)%height;
+      ctx.fillStyle=i%2?'#ffffff66':'#fff08f88';
+      ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
+    }
+    zombies.forEach(z => { ctx.fillStyle='#398c61'; ctx.beginPath(); ctx.arc(z.x,z.y,15,0,Math.PI*2); ctx.fill(); ctx.fillStyle='white'; ctx.fillRect(z.x-5,z.y-4,3,3); ctx.fillRect(z.x+3,z.y-4,3,3); });
+    ctx.fillStyle='#166d9a'; ctx.beginPath(); ctx.arc(player.x,player.y,15,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#f6d2a4'; ctx.beginPath(); ctx.arc(player.x+2,player.y-2,7,0,Math.PI*2); ctx.fill();
+    if (!running) {
+      ctx.fillStyle='#07375f'; ctx.font='bold 22px Trebuchet MS, sans-serif'; ctx.textAlign='center';
+      ctx.fillText('Press “Start game” above to play',width/2,height/2+48);
+    }
   }
-  function drawPlayer() {
-    const {x,y,radius:r}=player;
-    ctx.save(); ctx.translate(x,y);
-    ctx.fillStyle='rgba(14,79,100,.2)';ctx.beginPath();ctx.ellipse(0,10,14,7,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#166d9a';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#44c9d9';ctx.beginPath();ctx.arc(-3,-5,r*.72,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f6d2a4';ctx.beginPath();ctx.arc(1,-2,7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#07375f';ctx.beginPath();ctx.arc(3,-4,1.5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(-4,-7,7,-2.7,-1);ctx.stroke();
-    // Sword swings in the facing direction
-    if(player.swing>0){const progress=1-player.swing/.25;ctx.save();ctx.rotate(player.face + (progress-.5)*2.1);ctx.strokeStyle='rgba(255,255,255,.96)';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,34,-1.05,1.05);ctx.stroke();ctx.strokeStyle='#b8f8ff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(13,-3);ctx.lineTo(45,0);ctx.stroke();ctx.strokeStyle='#17678c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(16,0);ctx.stroke();ctx.restore();}
-    else {ctx.save();ctx.rotate(player.face);ctx.strokeStyle='#e7ffff';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(31,0);ctx.stroke();ctx.strokeStyle='#167397';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(14,0);ctx.stroke();ctx.restore();}
-    ctx.restore();
+  function loop(now) {
+    if (!running) return;
+    const dt=Math.min((now-last)/1000,.04); last=now; spawn+=dt;
+    let dx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);
+    let dy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);
+    const length=Math.hypot(dx,dy)||1; player.x=Math.max(15,Math.min(width-15,player.x+dx/length*220*dt)); player.y=Math.max(15,Math.min(height-15,player.y+dy/length*220*dt));
+    if (spawn>1.3) { spawn=0; const side=Math.floor(Math.random()*4); zombies.push({x:side===1?width+10:side===3?-10:Math.random()*width,y:side===0?-10:side===2?height+10:Math.random()*height}); }
+    zombies.forEach(z=>{const x=player.x-z.x,y=player.y-z.y,d=Math.hypot(x,y)||1;z.x+=x/d*45*dt;z.y+=y/d*45*dt;if(d<25){health=Math.max(0,health-20*dt);healthText.textContent=Math.ceil(health)+'%';}});
+    if (keys.has(' ')) { zombies=zombies.filter(z=>{if(Math.hypot(player.x-z.x,player.y-z.y)<58){score+=10;scoreText.textContent=score;return false;}return true;});keys.delete(' '); }
+    if (health<=0) { running=false; startButton.textContent='Play again'; }
+    draw(); requestAnimationFrame(loop);
   }
-  function drawZombie(z) {
-    ctx.save();ctx.translate(z.x,z.y);ctx.rotate(z.angle);
-    ctx.fillStyle='rgba(15,76,71,.2)';ctx.beginPath();ctx.ellipse(0,10,z.r+3,7,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=z.hit>0?'#d8ffad':'#398c61';ctx.beginPath();ctx.arc(0,0,z.r,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#7ed080';ctx.beginPath();ctx.arc(-3,-4,z.r*.72,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#b5e9a1';ctx.fillRect(-z.r-4,-3,8,5);ctx.fillRect(z.r-4,-3,8,5);
-    ctx.fillStyle='#efffce';ctx.beginPath();ctx.arc(3,-4,2.4,0,Math.PI*2);ctx.arc(-4,-4,2.4,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#214d48';ctx.beginPath();ctx.arc(3,-4,1,0,Math.PI*2);ctx.arc(-4,-4,1,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#4f5163';ctx.fillRect(-5,3,10,3);ctx.restore();
-  }
-  function draw() { if(!ctx||!width)return; drawBackground(); zombies.forEach(drawZombie); drawPlayer(); particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1; }
-  function spawnZombie() {
-    const side=Math.floor(Math.random()*4);let x,y;
-    if(side===0){x=rand(0,width);y=-25}else if(side===1){x=width+25;y=rand(0,height)}else if(side===2){x=rand(0,width);y=height+25}else{x=-25;y=rand(0,height)}
-    zombies.push({x,y,r:rand(13,17),speed:rand(31,49)+wave*2.1,hp:1,hit:0,angle:0});
-  }
-  function swing() { if(!running||paused||player.cooldown>0)return;player.swing=.25;player.cooldown=.38;const reach=58;
-    zombies.forEach(z=>{const dx=z.x-player.x,dy=z.y-player.y,dist=Math.hypot(dx,dy),angle=Math.atan2(dy,dx),delta=Math.atan2(Math.sin(angle-player.face),Math.cos(angle-player.face));if(dist<reach+z.r&&Math.abs(delta)<1.12){z.hp--;z.hit=.14;z.x+=Math.cos(player.face)*18;z.y+=Math.sin(player.face)*18;for(let i=0;i<5;i++)particles.push({x:z.x,y:z.y,r:rand(2,5),life:.42,max:.42,color:['#eaffad','#fff','#7dd9c7'][i%3],vx:rand(-45,45),vy:rand(-45,45)});if(z.hp<=0){score+=10;z.dead=true;}}});zombies=zombies.filter(z=>!z.dead);updateHud(); }
-  function updateHud() { document.querySelector('#score').textContent=score;document.querySelector('#healthText').textContent=Math.max(0,Math.ceil(health))+'%';document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#wave').textContent=wave; }
-  function start() { overlay.hidden=true;running=true;gameOver=false;paused=false;pauseButton.textContent='Pause';lastTime=performance.now();requestAnimationFrame(loop); }
-  function endGame() { running=false;gameOver=true;title.textContent='Garden overrun!';message.textContent=`You defended the garden through wave ${wave} and scored ${score} points. Ready for another round?`;startButton.textContent='Play again';overlay.hidden=false;pauseButton.textContent='Pause'; }
-  function setPaused(value) { if(!running)return;paused=value;if(paused){running=false;title.textContent='Taking a breather?';message.textContent='The garden is paused. Catch your breath, then jump back in.';startButton.textContent='Resume game';overlay.hidden=false;pauseButton.textContent='Resume';}else{overlay.hidden=true;pauseButton.textContent='Pause';lastTime=performance.now();requestAnimationFrame(loop);} }
-  function loop(now) { if(!running)return;const dt=Math.min((now-lastTime)/1000,.04);lastTime=now;elapsed+=dt;spawnClock+=dt;player.cooldown=Math.max(0,player.cooldown-dt);player.swing=Math.max(0,player.swing-dt);player.invulnerable=Math.max(0,player.invulnerable-dt);
-    if(swingRequested){swingRequested=false;swing();}
-    let vx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0),vy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);if(vx||vy){const len=Math.hypot(vx,vy);vx/=len;vy/=len;player.x+=vx*player.speed*dt;player.y+=vy*player.speed*dt;player.face=Math.atan2(vy,vx);}
-    player.x=Math.max(player.radius,Math.min(width-player.radius,player.x));player.y=Math.max(player.radius,Math.min(height-player.radius,player.y));
-    const interval=Math.max(.48,1.65-wave*.09);if(spawnClock>interval){spawnClock=0;spawnZombie();if(wave>2&&Math.random()<.25)spawnZombie();}
-    if(elapsed>wave*17){wave++;updateHud();}
-    zombies.forEach(z=>{z.hit=Math.max(0,z.hit-dt);const dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;z.angle=Math.atan2(dy,dx);if(d>player.radius+z.r-2){z.x+=dx/d*z.speed*dt;z.y+=dy/d*z.speed*dt;}else if(player.invulnerable<=0){health-=12;player.invulnerable=.7;updateHud();}});
-    particles.forEach(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;});particles=particles.filter(p=>p.life>0);
-    if(health<=0){health=0;updateHud();draw();endGame();return;}
-    draw();requestAnimationFrame(loop);
-  }
-  window.addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(k);if(e.key===' '&&!e.repeat)swingRequested=true;if(k==='p'&&!e.repeat)setPaused(running);});
+  startButton.addEventListener('click',()=>{
+    if (health<=0) { score=0; health=100; zombies=[]; scoreText.textContent='0'; healthText.textContent='100%'; player={x:width/2,y:height/2}; }
+    paused=false; running=true; startButton.textContent='Restart game'; pauseButton.textContent='Pause'; last=performance.now(); requestAnimationFrame(loop);
+  });
+  pauseButton.addEventListener('click',()=>{ if(!running)return; running=false; paused=true; startButton.textContent='Resume game'; pauseButton.textContent='Paused'; draw(); });
+  window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys.add(key);});
   window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-  canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;player.face=Math.atan2(y-player.y,x-player.x);swingRequested=true;});
-  document.querySelectorAll('[data-dir]').forEach(button=>{const k={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[button.dataset.dir];button.addEventListener('pointerdown',e=>{e.preventDefault();keys.add(k);button.setPointerCapture(e.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,()=>keys.delete(k)));});
-  document.querySelector('#touchAttack').addEventListener('pointerdown',e=>{e.preventDefault();swingRequested=true;});
-  startButton.addEventListener('click',()=>{if(gameOver){score=0;health=100;wave=1;elapsed=0;spawnClock=0;zombies=[];particles=[];player.x=width/2;player.y=height/2;updateHud();}start();});
-  pauseButton.addEventListener('click',()=>setPaused(running));
-  window.addEventListener('resize',resize);resize();updateHud();
+  window.addEventListener('resize',resize); resize();
 })();
 </script>
 </body>

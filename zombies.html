@@ -20,10 +20,10 @@
     #arena { position: relative; width: 100%; height: min(68vh, 560px); min-height: 320px; overflow: hidden; border: 3px solid #fff; border-radius: 22px; background-color: #8fdfa9; background-image: radial-gradient(ellipse at 18% 19%, #54c9e6 0 8%, #b4f3ff 8.3% 9%, transparent 9.3%), radial-gradient(ellipse at 18% 19%, #ffffff66 0 7%, transparent 7.5%), radial-gradient(ellipse at 75% 72%, #ffffff77 0 2%, transparent 2.5%), radial-gradient(#54bd79 1.5px, transparent 2px), linear-gradient(145deg, #a8edbd, #72d5a5 58%, #b6efb6); background-size: auto, auto, 95px 83px, 26px 26px, auto; box-shadow: 0 10px 25px #12618b33, inset 0 0 0 5px #ffffff38; }
     .entity { position: absolute; z-index: 2; display: grid; place-items: center; width: 42px; height: 42px; border: 3px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 5px 5px #07375f55); }
     #player { z-index: 3; color: #e8fbff; background: radial-gradient(circle at 32% 25%, #baf5ff, #36b9e8 48%, #0876b5 100%); box-shadow: inset 0 0 0 2px #0785bc, 0 0 0 2px #0876b544; }
-    .player-mark { position: relative; display: block; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #0876b5; }
+    .player-mark { position: relative; display: block; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #0876b5; transform-origin: center; }
     .player-mark::after { position: absolute; top: -11px; left: 50%; width: 0; height: 0; border-right: 5px solid transparent; border-bottom: 8px solid #fff; border-left: 5px solid transparent; content: ""; transform: translateX(-50%); filter: drop-shadow(0 1px 1px #07547a); }
     .zombie { z-index: 2; color: #31592a; background: radial-gradient(circle at 32% 24%, #efffc7, #8ed34f 48%, #39824a 100%); box-shadow: inset 0 0 0 2px #70b945, 0 0 0 2px #438d4b44; }
-    .zombie-face { position: relative; display: block; width: 17px; height: 13px; border-bottom: 2px solid #31592a; border-radius: 0 0 50% 50%; }
+    .zombie-face { position: relative; display: block; width: 17px; height: 13px; border-bottom: 2px solid #31592a; border-radius: 0 0 50% 50%; transform-origin: center; }
     .zombie-face::before { position: absolute; top: 1px; left: 1px; width: 4px; height: 5px; border-radius: 50%; background: #31592a; box-shadow: 10px 0 #31592a; content: ""; }
     #slash { position: absolute; z-index: 4; left: 0; top: 0; width: 128px; height: 128px; border: 9px solid transparent; border-top-color: #fff; border-right-color: #fff; border-radius: 50%; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 5px #16b9e8); }
     #slash.active { animation: slash .25s cubic-bezier(.15, .75, .3, 1) both; }
@@ -60,6 +60,7 @@
 (() => {
   const arena = document.querySelector('#arena');
   const playerEl = document.querySelector('#player');
+  const playerMark = playerEl.querySelector('.player-mark');
   const slashEl = document.querySelector('#slash');
   const statusEl = document.querySelector('#status');
   const keys = new Set();
@@ -86,14 +87,16 @@
   }
   function render() {
     setPosition(playerEl, player.x, player.y);
-    playerEl.style.rotate = `${facing}rad`;
+    // Rotate only the small direction marker, never the circle itself, so the player stays centered.
+    playerMark.style.rotate = `${facing}rad`;
     setPosition(slashEl, player.x - 64, player.y - 64);
     // The CSS arc is centered on -45 degrees; this offset points its middle toward the aim direction.
     slashEl.style.setProperty('--swing-angle', `${attackFacing * 180 / Math.PI + 45}deg`);
     zombies.forEach(z => {
       if (!z.el.isConnected) arena.appendChild(z.el);
       setPosition(z.el, z.x, z.y);
-      z.el.style.rotate = `${z.angle}rad`;
+      // Keep the zombie circle stationary as it turns; rotate only its face/direction marker.
+      z.face.style.rotate = `${z.angle}rad`;
     });
     statusEl.textContent = `Score: ${score} · Health: ${Math.ceil(health)}${gameOver ? ' · Game over — press Restart game' : ''}`;
   }
@@ -108,7 +111,7 @@
     el.className = 'entity zombie';
     el.innerHTML = '<span class="zombie-face"></span>';
     el.setAttribute('aria-hidden', 'true');
-    zombies.push({ id: nextZombieId++, x, y, angle: 0, radius: 21, speed: 34 + Math.random() * 14, el });
+    zombies.push({ id: nextZombieId++, x, y, angle: 0, radius: 21, speed: 34 + Math.random() * 14, el, face: el.firstElementChild });
     arena.appendChild(el);
   }
   function attack() {

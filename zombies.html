@@ -3,38 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zombie Sword Game</title>
+  <meta name="theme-color" content="#69d5ff">
+  <title>🌿 Zombies: Garden Defense</title>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 16px; color: #111; background: #eee; font: 16px Arial, sans-serif; }
-    main { max-width: 900px; margin: 0 auto; }
-    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-    h1 { margin: 0; font-size: 1.5rem; }
-    button, a { min-height: 44px; padding: 10px 14px; color: #111; font: inherit; }
-    #status { margin: 10px 0; font-weight: bold; }
-    #arena { position: relative; width: 100%; height: min(68vh, 560px); min-height: 320px; overflow: hidden; border: 3px solid #111; background-color: #b7d99b; background-image: radial-gradient(#8dbb70 2px, transparent 2px); background-size: 32px 32px; }
-    .entity { position: absolute; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px; transform: translate(-50%, -50%); border: 3px solid #111; border-radius: 50%; font-size: 22px; line-height: 1; }
-    #player { z-index: 3; background: #4aa3ff; }
-    .zombie { background: #72d34b; }
-    #sword { position: absolute; z-index: 4; width: 42px; height: 8px; border: 2px solid #111; border-radius: 4px; background: #eee; transform-origin: 0 50%; pointer-events: none; }
-    #slash { position: absolute; z-index: 4; display: none; width: 64px; height: 64px; border: 5px solid #fff; border-left-color: transparent; border-bottom-color: transparent; border-radius: 50%; pointer-events: none; }
-    #touchControls { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 12px; }
-    #pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 42px); gap: 4px; }
-    #pad button { padding: 4px; font-size: 20px; }
-    #pad [data-dir="up"] { grid-column: 2; }
-    #pad [data-dir="left"] { grid-column: 1; grid-row: 2; }
-    #pad [data-dir="down"] { grid-column: 2; grid-row: 2; }
-    #pad [data-dir="right"] { grid-column: 3; grid-row: 2; }
-    #attack { min-width: 92px; min-height: 72px; }
-    p { line-height: 1.5; }
-    @media (min-width: 701px) { #touchControls { display: none; } }
+    body {
+      min-height: 100vh; margin: 0; padding: 18px; color: #07375f;
+      font: 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(ellipse at 12% 8%, #fff 0 3%, transparent 28%),
+        radial-gradient(ellipse at 90% 86%, #baff70 0 9%, transparent 34%),
+        linear-gradient(180deg, #39b5f7, #b8f3ff 58%, #e8ffd0);
+      background-attachment: fixed;
+    }
+    main {
+      width: min(940px, 100%); margin: 0 auto; padding: clamp(14px, 3vw, 26px);
+      border: 2px solid #fff; border-radius: 30px;
+      background: linear-gradient(145deg, #ffffffdf, #d8f8ffbd 48%, #eaffd0d9);
+      box-shadow: 0 18px 48px #07547a44, inset 0 2px 0 #fff;
+      backdrop-filter: blur(12px);
+    }
+    header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+    h1 { margin:0; color:#07375f; font-family:"Arial Black","Trebuchet MS",sans-serif; font-size:clamp(1.45rem,4vw,2.2rem); letter-spacing:-.04em; text-shadow:0 2px #fff; }
+    button, a {
+      display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px;
+      border:1px solid #fff; border-radius:999px; color:#07375f; font:700 1rem "Trebuchet MS","Segoe UI",sans-serif;
+      background:linear-gradient(145deg,#fff,#bcefff 55%,#d8ff9f); box-shadow:0 5px 14px #17699433,inset 0 2px #fff;
+    }
+    a { text-decoration:none; }
+    button { cursor:pointer; }
+    button:hover, a:hover { filter:brightness(1.05); transform:translateY(-1px); }
+    button:focus-visible, a:focus-visible { outline:3px solid #07375f; outline-offset:3px; }
+    #status {
+      display:inline-block; margin:2px 0 12px; padding:9px 15px; border:1px solid #fff; border-radius:14px;
+      color:#07375f; font-weight:900; background:#ffffffd9; box-shadow:0 3px 10px #12618b22;
+    }
+    #arena {
+      position:relative; width:100%; height:min(68vh,560px); min-height:320px; overflow:hidden;
+      border:3px solid #fff; border-radius:22px;
+      background-color:#8fdfa9;
+      background-image:radial-gradient(ellipse at 18% 19%,#54c9e6 0 8%,#b4f3ff 8.3% 9%,transparent 9.3%),
+        radial-gradient(ellipse at 18% 19%,#ffffff66 0 7%,transparent 7.5%),
+        radial-gradient(ellipse at 75% 72%,#ffffff77 0 2%,transparent 2.5%),
+        radial-gradient(#54bd79 1.5px,transparent 2px),
+        linear-gradient(145deg,#a8edbd,#72d5a5 58%,#b6efb6);
+      background-size:auto,auto,95px 83px,26px 26px,auto;
+      box-shadow:0 10px 25px #12618b33,inset 0 0 0 2px #ffffff66;
+      touch-action:manipulation;
+    }
+    .entity {
+      position:absolute; z-index:2; display:grid; place-items:center; width:42px; height:42px;
+      transform:translate(-50%,-50%); border:2px solid #fff; border-radius:50%; font-size:25px; line-height:1;
+      box-shadow:0 4px 10px #07375f55, inset 0 1px 2px #fff;
+    }
+    #player { z-index:3; background:radial-gradient(circle at 30% 25%,#fff,#a9f1ff 37%,#268bd1 80%); }
+    .zombie { background:radial-gradient(circle at 30% 25%,#f5ffd9,#a6ed79 45%,#428d55); }
+    #sword {
+      position:absolute; z-index:4; width:42px; height:8px; border:2px solid #07547a; border-radius:5px;
+      background:linear-gradient(180deg,#fff,#b7f5ff); transform-origin:0 50%; pointer-events:none;
+      box-shadow:0 1px 3px #07375f66;
+    }
+    #slash {
+      position:absolute; z-index:4; display:none; width:68px; height:68px; border:5px solid #fff;
+      border-left-color:transparent; border-bottom-color:transparent; border-radius:50%; pointer-events:none;
+      filter:drop-shadow(0 1px 3px #0873a5);
+    }
+    #touchControls { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; }
+    #pad { display:grid; grid-template-columns:repeat(3,50px); grid-template-rows:repeat(2,44px); gap:5px; }
+    #pad button { padding:4px; font-size:20px; touch-action:none; }
+    #pad [data-dir="up"] { grid-column:2; }
+    #pad [data-dir="left"] { grid-column:1; grid-row:2; }
+    #pad [data-dir="down"] { grid-column:2; grid-row:2; }
+    #pad [data-dir="right"] { grid-column:3; grid-row:2; }
+    #attack { min-width:100px; min-height:76px; background:linear-gradient(145deg,#fff,#d8ff9f); }
+    p { margin:14px 2px 2px; line-height:1.55; }
+    @media (min-width:701px) { #touchControls { display:none; } }
+    @media (max-width:520px) { body{padding:9px} main{padding:13px;border-radius:22px} header{gap:9px} #arena{height:58vh;min-height:320px} }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <h1>Zombie Sword Game</h1>
-      <a href="index.html">Back to main page</a>
+      <h1>🌿 Zombies: Garden Defense</h1>
+      <a href="index.html">← Main page</a>
       <button id="restart" type="button">Restart game</button>
     </header>
     <div id="status" aria-live="polite">Score: 0 · Health: 100</div>
@@ -86,8 +136,8 @@
     swordEl.style.left = `${player.x + Math.cos(facing) * 12}px`;
     swordEl.style.top = `${player.y - 4}px`;
     swordEl.style.transform = `rotate(${facing}rad)`;
-    slashEl.style.left = `${player.x - 32}px`;
-    slashEl.style.top = `${player.y - 32}px`;
+    slashEl.style.left = `${player.x - 34}px`;
+    slashEl.style.top = `${player.y - 34}px`;
     slashEl.style.transform = `rotate(${facing}rad)`;
     slashEl.style.display = attackTimer > 0 ? 'block' : 'none';
     zombies.forEach(z => {

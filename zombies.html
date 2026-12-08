@@ -23,10 +23,11 @@
     .player-mark { position: relative; display: block; width: 9px; height: 9px; border: 2px solid #fff; border-radius: 50%; background: #0876b5; transform-origin: center; }
     .player-mark::after { position: absolute; top: -11px; left: 50%; width: 0; height: 0; border-right: 5px solid transparent; border-bottom: 8px solid #fff; border-left: 5px solid transparent; content: ""; transform: translateX(-50%); filter: drop-shadow(0 1px 1px #07547a); }
     .zombie { z-index: 2; color: #31592a; background: radial-gradient(circle at 32% 24%, #efffc7, #8ed34f 48%, #39824a 100%); box-shadow: inset 0 0 0 2px #70b945, 0 0 0 2px #438d4b44; }
-    .zombie-arms { position: absolute; z-index: 1; width: 0; height: 0; transform-origin: center; }
-    .zombie-arms::before, .zombie-arms::after { position: absolute; top: -5px; width: 6px; height: 19px; border: 1px solid #f4ffd8; border-radius: 999px; background: linear-gradient(90deg, #5ca847, #b5e875 55%, #4b9946); box-shadow: 0 2px 3px #245d3344; content: ""; }
-    .zombie-arms::before { left: -11px; transform: rotate(-24deg); transform-origin: center bottom; }
-    .zombie-arms::after { left: 5px; transform: rotate(24deg); transform-origin: center bottom; }
+    /* The arms extend from the zombie's front edge and rotate together toward the player. */
+    .zombie-arms { position: absolute; z-index: 1; inset: 0; transform-origin: center; pointer-events: none; }
+    .zombie-arms::before, .zombie-arms::after { position: absolute; top: -18px; width: 7px; height: 25px; border: 1px solid #f4ffd8; border-radius: 999px; background: linear-gradient(90deg, #4c9445, #b5e875 55%, #5ca847); box-shadow: 0 2px 3px #245d3344; content: ""; transform-origin: center bottom; }
+    .zombie-arms::before { left: 8px; transform: rotate(-9deg); }
+    .zombie-arms::after { right: 8px; transform: rotate(9deg); }
     #slash { position: absolute; z-index: 4; left: 0; top: 0; width: 128px; height: 128px; border: 9px solid transparent; border-top-color: #fff; border-right-color: #fff; border-radius: 50%; pointer-events: none; opacity: 0; filter: drop-shadow(0 2px 5px #16b9e8); }
     #slash.active { animation: slash .25s cubic-bezier(.15, .75, .3, 1) both; }
     @keyframes slash { 0% { opacity: 0; transform: rotate(var(--swing-angle)) scale(.42); } 30% { opacity: 1; transform: rotate(var(--swing-angle)) scale(1.08); } 100% { opacity: 0; transform: rotate(var(--swing-angle)) scale(1.18); } }
@@ -89,15 +90,13 @@
   }
   function render() {
     setPosition(playerEl, player.x, player.y);
-    // The marker points up by default, so offset its rotation to point precisely along the cursor angle.
     playerMark.style.rotate = `${facing + Math.PI / 2}rad`;
     setPosition(slashEl, player.x - 64, player.y - 64);
-    // The CSS arc is centered on -45 degrees; this offset points its middle toward the aim direction.
     slashEl.style.setProperty('--swing-angle', `${attackFacing * 180 / Math.PI + 45}deg`);
     zombies.forEach(z => {
       if (!z.el.isConnected) arena.appendChild(z.el);
       setPosition(z.el, z.x, z.y);
-      // Arms point up by default; rotate them toward the player without rotating the zombie circle.
+      // Arms are drawn toward the top of the circle, so rotate them to face the player.
       z.arms.style.rotate = `${z.angle + Math.PI / 2}rad`;
     });
     statusEl.textContent = `Score: ${score} · Health: ${Math.ceil(health)}${gameOver ? ' · Game over — press Restart game' : ''}`;

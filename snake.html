@@ -14,17 +14,23 @@
     main { width: min(760px, 100%); padding: clamp(16px, 4vw, 30px); border: 2px solid #fffe; border-radius: 32px; text-align: center; background: linear-gradient(145deg, #ffffffdf, #d7faffb8 48%, #eaffd3c9); box-shadow: 0 22px 65px #07527c44, inset 0 0 25px #fff9; backdrop-filter: blur(12px); }
     header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     h1 { margin: 0; color: var(--navy); font-family: "Arial Black", "Trebuchet MS", sans-serif; font-size: clamp(1.9rem, 5vw, 2.8rem); letter-spacing: -.05em; text-shadow: 0 2px #fff; }
-    button, a { min-height: 44px; padding: 10px 16px; border: 1px solid white; border-radius: 999px; color: var(--navy); font: 800 1rem "Trebuchet MS", sans-serif; text-decoration: none; background: linear-gradient(145deg, #fff, #b9f1ff 60%, #d9ffae); box-shadow: 0 4px 12px #087e9122; cursor: pointer; }
+    button, a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid white; border-radius: 999px; color: var(--navy); font: 800 1rem "Trebuchet MS", sans-serif; text-decoration: none; background: linear-gradient(145deg, #fff, #b9f1ff 60%, #d9ffae); box-shadow: 0 4px 12px #087e9122; cursor: pointer; }
     button:hover, a:hover { filter: brightness(1.06); transform: translateY(-1px); }
     button:focus-visible, a:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; }
     #status { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 8px 0 14px; padding: 10px; border: 1px solid white; border-radius: 16px; font-weight: 900; background: #ffffffc9; }
-    .board { width: min(100%, 560px); margin: 0 auto; overflow: hidden; border: 4px solid white; border-radius: 22px; background: #54cbb3; box-shadow: 0 9px 24px #087e9133, inset 0 0 0 2px #ffffff66; }
-    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+    .board { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); grid-template-rows: repeat(20, minmax(0, 1fr)); width: min(100%, 560px); aspect-ratio: 1; margin: 0 auto; overflow: hidden; border: 4px solid white; border-radius: 22px; background-color: #54cbb3; background-image: linear-gradient(rgba(255,255,255,.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.15) 1px, transparent 1px), linear-gradient(145deg, #9aebc4, #56d1b3 55%, #45b9c9); background-size: 5% 5%, 5% 5%, 100% 100%; box-shadow: 0 9px 24px #087e9133, inset 0 0 0 2px #ffffff66; }
+    .segment { z-index: 1; align-self: stretch; justify-self: stretch; margin: 2px; border: 1px solid #ffffffd9; border-radius: 8px; background: linear-gradient(145deg, #c7ff8b, #45c995 55%, #138c8a); box-shadow: inset 0 1px 3px #ffffffaa, 0 2px 5px #087e8066; }
+    .segment.head { z-index: 2; border-radius: 10px; background: radial-gradient(circle at 30% 24%, #efffc4, #77e397 52%, #159c91); box-shadow: inset 0 1px 5px #ffffffed, 0 0 10px #d9ff9d99; }
+    .segment.head::before, .segment.head::after { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #07375f; content: ""; }
+    .segment.head { position: relative; }
+    .segment.head::before { top: 27%; left: 30%; } .segment.head::after { right: 30%; bottom: 27%; }
+    .fruit { z-index: 1; align-self: center; justify-self: center; width: 70%; height: 70%; border: 2px solid white; border-radius: 50%; background: radial-gradient(circle at 30% 24%, #fff 0 8%, #fffaa4 25%, #ffb52e 76%, #f17832); box-shadow: 0 0 14px #fff785, inset -3px -4px 5px #e37b2777; position: relative; }
+    .fruit::after { position: absolute; top: -5px; right: 1px; width: 7px; height: 4px; border-radius: 100% 0; background: #42a967; content: ""; transform: rotate(-25deg); }
     #message { min-height: 1.5em; margin: 12px 0 0; font-weight: 800; }
     #pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); justify-content: center; gap: 5px; margin: 12px auto 0; }
     #pad button { padding: 5px; font-size: 20px; touch-action: manipulation; }
     #pad [data-dir="up"] { grid-column: 2; } #pad [data-dir="left"] { grid-column: 1; grid-row: 2; } #pad [data-dir="down"] { grid-column: 2; grid-row: 2; } #pad [data-dir="right"] { grid-column: 3; grid-row: 2; }
-    .hint { margin: 12px 0 0; color: #174e6f; font-size: .95rem; }
+    .hint { margin: 12px 0; color: #174e6f; font-size: .95rem; }
     @media (min-width: 700px) { #pad { display: none; } }
     @media (max-width: 520px) { body { padding: 9px; } main { border-radius: 24px; } header { justify-content: center; } }
   </style>
@@ -34,7 +40,7 @@
   <main>
     <header><h1>🐍 Sunny Snake</h1><a href="index.html">← Main page</a></header>
     <div id="status" aria-live="polite"><span id="score">Score: 0</span><span id="best">Best: 0</span></div>
-    <div class="board"><canvas id="game" width="560" height="560" tabindex="0" role="application" aria-label="Snake game. Use the arrow keys to change direction. Collect glowing fruit and avoid the walls and your tail."></canvas></div>
+    <div class="board" id="board" role="application" aria-label="Snake game. Use the arrow keys to change direction. Collect glowing fruit and avoid the walls and your tail." tabindex="0"></div>
     <p id="message" aria-live="polite">Collect the glowing fruit. Keep moving!</p>
     <div id="pad" aria-label="Touch direction controls"><button data-dir="up" aria-label="Move up">▲</button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
     <p class="hint">Use the arrow keys to steer. The snake is always on the move!</p>
@@ -42,13 +48,11 @@
   </main>
   <script>
     (() => {
-      const canvas = document.querySelector('#game');
-      const ctx = canvas.getContext('2d');
+      const board = document.querySelector('#board');
       const scoreEl = document.querySelector('#score');
       const bestEl = document.querySelector('#best');
       const messageEl = document.querySelector('#message');
-      const cell = 28;
-      const cells = canvas.width / cell;
+      const size = 20;
       const stepMs = 125;
       const directions = { ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }, ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 } };
       let snake, direction, nextDirection, food, score, best, lastStep, gameOver;
@@ -56,10 +60,29 @@
 
       function spawnFood() {
         const empty = [];
-        for (let y = 0; y < cells; y++) for (let x = 0; x < cells; x++) {
+        for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
           if (!snake.some(segment => segment.x === x && segment.y === y)) empty.push({ x, y });
         }
         return empty.length ? empty[Math.floor(Math.random() * empty.length)] : null;
+      }
+      function updateStatus() { scoreEl.textContent = `Score: ${score}`; bestEl.textContent = `Best: ${best}`; }
+      function draw() {
+        board.replaceChildren();
+        if (food) {
+          const fruit = document.createElement('span');
+          fruit.className = 'fruit'; fruit.setAttribute('aria-hidden', 'true');
+          fruit.style.gridColumn = food.x + 1; fruit.style.gridRow = food.y + 1;
+          board.appendChild(fruit);
+        }
+        snake.forEach((part, index) => {
+          const segment = document.createElement('span');
+          segment.className = `segment${index === 0 ? ' head' : ''}`;
+          segment.setAttribute('aria-hidden', 'true');
+          segment.style.gridColumn = part.x + 1; segment.style.gridRow = part.y + 1;
+          board.appendChild(segment);
+        });
+        if (gameOver) board.setAttribute('aria-label', `Game over. Final score: ${score}. Press New game to play again.`);
+        else board.setAttribute('aria-label', `Snake game. Score ${score}. Use the arrow keys to change direction and collect the fruit.`);
       }
       function reset() {
         snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
@@ -68,7 +91,6 @@
         messageEl.textContent = 'Collect the glowing fruit. Keep moving!';
         updateStatus(); draw();
       }
-      function updateStatus() { scoreEl.textContent = `Score: ${score}`; bestEl.textContent = `Best: ${best}`; }
       function turn(key) {
         const candidate = directions[key];
         if (!candidate || gameOver) return;
@@ -79,7 +101,7 @@
         const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
         const eating = food && head.x === food.x && head.y === food.y;
         const body = eating ? snake : snake.slice(0, -1);
-        if (head.x < 0 || head.y < 0 || head.x >= cells || head.y >= cells || body.some(segment => segment.x === head.x && segment.y === head.y)) {
+        if (head.x < 0 || head.y < 0 || head.x >= size || head.y >= size || body.some(part => part.x === head.x && part.y === head.y)) {
           gameOver = true;
           messageEl.textContent = `Game over! You scored ${score}. Press New game to play again.`;
           return;
@@ -100,53 +122,21 @@
           if (messageEl.textContent !== 'Collect the glowing fruit. Keep moving!') messageEl.textContent = 'Collect the glowing fruit. Keep moving!';
         }
       }
-      function draw() {
-        const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        bg.addColorStop(0, '#9aebc4'); bg.addColorStop(.55, '#56d1b3'); bg.addColorStop(1, '#45b9c9');
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1;
-        for (let i = 0; i <= cells; i++) { ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(canvas.width, i * cell); ctx.stroke(); }
-        if (food) {
-          const cx = (food.x + .5) * cell, cy = (food.y + .5) * cell;
-          ctx.save(); ctx.shadowColor = '#fff785'; ctx.shadowBlur = 20;
-          const fruit = ctx.createRadialGradient(cx - 5, cy - 6, 2, cx, cy, 13);
-          fruit.addColorStop(0, '#fff'); fruit.addColorStop(.3, '#fffaa4'); fruit.addColorStop(1, '#ffb52e');
-          ctx.fillStyle = fruit; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#42a967'; ctx.beginPath(); ctx.ellipse(cx + 5, cy - 11, 5, 2.5, -.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-        snake.forEach((segment, index) => {
-          const inset = index === 0 ? 2 : 3;
-          const x = segment.x * cell + inset, y = segment.y * cell + inset, size = cell - inset * 2;
-          const gradient = ctx.createLinearGradient(x, y, x + size, y + size);
-          gradient.addColorStop(0, index === 0 ? '#d9ff9d' : '#c7ff8b'); gradient.addColorStop(.45, index === 0 ? '#65dc8e' : '#45c995'); gradient.addColorStop(1, '#138c8a');
-          ctx.save(); ctx.shadowColor = '#087e8066'; ctx.shadowBlur = index === 0 ? 9 : 4;
-          ctx.fillStyle = gradient; ctx.beginPath(); ctx.roundRect(x, y, size, size, 9); ctx.fill();
-          ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.stroke();
-          if (index === 0) {
-            const eyeOffsetX = direction.x === 0 ? 7 : (direction.x > 0 ? 16 : 7);
-            const eyeOffsetY = direction.y === 0 ? 7 : (direction.y > 0 ? 16 : 7);
-            const eyeGapX = direction.x === 0 ? 8 : 0, eyeGapY = direction.y === 0 ? 8 : 0;
-            ctx.fillStyle = '#07375f';
-            for (let i = 0; i < 2; i++) { ctx.beginPath(); ctx.arc(x + eyeOffsetX + eyeGapX * i, y + eyeOffsetY + eyeGapY * i, 2, 0, Math.PI * 2); ctx.fill(); }
-          }
-          ctx.restore();
-        });
-        if (gameOver) {
-          ctx.fillStyle = 'rgba(4,51,78,.28)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#fff'; ctx.font = '900 36px "Trebuchet MS", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = '#07375f88'; ctx.shadowBlur = 8; ctx.fillText(score === cells * cells - 3 ? 'Garden complete!' : 'Game over', canvas.width / 2, canvas.height / 2);
-        }
-      }
       function frame(now) {
         if (!lastStep) lastStep = now;
-        if (now - lastStep >= stepMs) { update(); lastStep = now - ((now - lastStep) % stepMs); }
+        if (!gameOver && now - lastStep >= stepMs) { update(); lastStep = now - ((now - lastStep) % stepMs); }
         draw(); requestAnimationFrame(frame);
       }
       window.addEventListener('keydown', event => {
         if (directions[event.key]) { event.preventDefault(); turn(event.key); }
       });
       window.addEventListener('blur', () => { nextDirection = direction; });
-      document.querySelectorAll('[data-dir]').forEach(button => button.addEventListener('pointerdown', event => { event.preventDefault(); turn(`Arrow${button.dataset.dir[0].toUpperCase()}${button.dataset.dir.slice(1)}`); }));
-      document.querySelector('#restart').addEventListener('click', () => { reset(); canvas.focus(); });
+      document.querySelectorAll('[data-dir]').forEach(button => button.addEventListener('pointerdown', event => {
+        event.preventDefault();
+        const key = `Arrow${button.dataset.dir[0].toUpperCase()}${button.dataset.dir.slice(1)}`;
+        turn(key);
+      }));
+      document.querySelector('#restart').addEventListener('click', () => { reset(); board.focus(); });
       bestEl.textContent = `Best: ${best}`;
       reset(); requestAnimationFrame(frame);
     })();

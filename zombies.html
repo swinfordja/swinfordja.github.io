@@ -7,14 +7,15 @@
   <title>🌿 Zombie Defense</title>
   <style>
     * { box-sizing: border-box; }
-    body { min-height: 100vh; margin: 0; padding: 18px; color: #07375f; font: 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif; background: radial-gradient(ellipse at 12% 8%, #fff 0 3%, transparent 28%), radial-gradient(ellipse at 90% 86%, #baff70 0 9%, transparent 34%), linear-gradient(180deg, #39b5f7, #b8f3ff 58%, #e8ffd0); }
+    body { min-height: 100vh; margin: 0; padding: 18px 18px 96px; color: #07375f; font: 16px "Trebuchet MS", "Segoe UI", Arial, sans-serif; background: radial-gradient(ellipse at 12% 8%, #fff 0 3%, transparent 28%), radial-gradient(ellipse at 90% 86%, #baff70 0 9%, transparent 34%), linear-gradient(180deg, #39b5f7, #b8f3ff 58%, #e8ffd0); }
     main { width: min(1400px, 100%); margin: 0 auto; padding: clamp(14px, 3vw, 26px); border: 2px solid #fff; border-radius: 30px; background: linear-gradient(145deg, #ffffffdf, #d8f8ffbd 48%, #eaffd0d9); box-shadow: 0 16px 38px #12618b30, inset 0 1px #fff; }
     header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
     h1 { margin: 0; color: #07375f; font-family: "Arial Black", "Trebuchet MS", sans-serif; font-size: clamp(1.45rem, 4vw, 2.2rem); letter-spacing: -.04em; text-shadow: 0 2px #fff; }
     button, a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border: 1px solid #fff; border-radius: 999px; color: #07375f; font: 700 1rem "Trebuchet MS", "Segoe UI", Arial, sans-serif; background: linear-gradient(145deg, #fff, #bcefff 55%, #d8ff9f); box-shadow: 0 5px 14px #17699433, inset 0 2px #fff; }
     a { text-decoration: none; }
     button { cursor: pointer; }
-    button:hover, a:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    button:hover:not(:disabled), a:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    button:disabled { cursor: not-allowed; opacity: .58; }
     button:focus-visible, a:focus-visible { outline: 3px solid #07375f; outline-offset: 3px; }
     #status { display: inline-block; margin: 2px 0 12px; padding: 9px 15px; border: 1px solid #fff; border-radius: 14px; color: #07375f; font-weight: 900; background: #ffffffd9; box-shadow: 0 3px 10px #12618b22; }
     #arena { position: relative; width: 100%; height: min(78vh, 760px); min-height: 420px; overflow: hidden; border: 3px solid #fff; border-radius: 22px; background-color: #8fdfa9; background-image: radial-gradient(ellipse at 18% 19%, #54c9e6 0 7%, #b4f3ff 7.3% 8.3%, transparent 8.6%), radial-gradient(ellipse at 18% 19%, #ffffff66 0 6%, transparent 6.5%), radial-gradient(ellipse at 78% 68%, #ffffff80 0 3%, transparent 3.5%), radial-gradient(ellipse at 78% 68%, #5abf7a44 0 9%, transparent 9.5%), radial-gradient(circle at 35% 78%, #fff9 0 1px, transparent 2px), radial-gradient(#54bd79 1.5px, transparent 2px), linear-gradient(145deg, #a8edbd, #72d5a5 58%, #b6efb6); background-size: auto, auto, auto, auto, 71px 67px, 26px 26px, auto; box-shadow: 0 10px 25px #12618b30, inset 0 0 35px #fff5; touch-action: none; cursor: crosshair; }
@@ -27,8 +28,10 @@
     .zombie-arms::before, .zombie-arms::after { position: absolute; top: -20px; width: 7px; height: 25px; border: 1px solid #f4ffd8; border-radius: 999px; background: linear-gradient(90deg, #4c9445, #b5e875 55%, #5ca847); box-shadow: 0 2px 3px #245d3344; content: ""; transform-origin: center bottom; }
     .zombie-arms::before { left: 1.5px; transform: rotate(-9deg); }
     .zombie-arms::after { right: 1.5px; transform: rotate(9deg); }
+    .gold-drop { position: absolute; z-index: 4; width: 18px; height: 18px; border: 2px solid #fff6ad; border-radius: 50%; color: #774600; background: radial-gradient(circle at 32% 28%, #fff7ad, #ffd33d 55%, #d88a00); box-shadow: 0 2px 5px #57360088, inset 0 0 0 1px #e8a800; font-size: 11px; font-weight: 900; line-height: 14px; text-align: center; pointer-events: none; transform: translate3d(-50%, -50%, 0); }
     #sword { position: absolute; z-index: 5; width: 116px; height: 24px; left: 0; top: 0; transform-origin: 0 12px; pointer-events: none; filter: drop-shadow(0 2px 2px #07375f88); }
     #sword svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #sword.claymore { width: 158px; }
     #touchControls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
     #pad { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 44px); gap: 5px; }
     #pad button { padding: 4px; font-size: 20px; touch-action: none; }
@@ -36,24 +39,28 @@
     #pad [data-dir="left"] { grid-column: 1; grid-row: 2; }
     #pad [data-dir="down"] { grid-column: 2; grid-row: 2; }
     #pad [data-dir="right"] { grid-column: 3; grid-row: 2; }
+    #shop { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid #fff; background: #dff9f2ee; box-shadow: 0 -5px 18px #07375f22; backdrop-filter: blur(8px); }
+    #shop-label { font-weight: 900; }
+    #shop button { white-space: nowrap; }
     p { margin: 14px 2px 2px; line-height: 1.55; }
     @media (min-width: 701px) { #touchControls { display: none; } }
     @media (max-width: 700px) { #arena { height: 68vh; min-height: 360px; } }
-    @media (max-width: 520px) { body { padding: 9px; } main { padding: 13px; border-radius: 22px; } header { gap: 9px; } #arena { height: 62vh; min-height: 340px; } }
+    @media (max-width: 520px) { body { padding: 9px 9px 88px; } main { padding: 13px; border-radius: 22px; } header { gap: 9px; } #arena { height: 62vh; min-height: 340px; } #shop { gap: 8px; padding-right: 8px; padding-left: 8px; } #shop button { padding: 9px 11px; font-size: .9rem; } #shop-label { font-size: .9rem; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
   <main>
     <header><h1>🌿 Zombie Defense</h1><a href="index.html">← Main page</a><button id="restart" type="button">Restart game</button></header>
-    <div id="status" aria-live="polite">Score: 0 · Health: 100</div>
+    <div id="status" aria-live="polite">Score: 0 · Health: 100 · Gold: 0</div>
     <div id="arena" role="application" aria-label="Top-down zombie game arena. Move with WASD or arrow keys. Aim with the mouse or touch and swing the sword into zombies.">
       <div id="player" class="entity" aria-label="Player"><span class="player-mark"></span></div>
-      <div id="sword" aria-hidden="true"><svg viewBox="0 0 116 24"><defs><linearGradient id="armingBlade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#e4fbff"/><stop offset=".52" stop-color="#91d8eb"/><stop offset=".78" stop-color="#e8fbff"/><stop offset="1" stop-color="#579bb5"/></linearGradient></defs><circle cx="5" cy="12" r="3.5" fill="#d9b36f" stroke="#503019" stroke-width="1.3"/><path d="M9 12h18" stroke="#3b1d12" stroke-width="6"/><path d="M27 5v14" stroke="#c99653" stroke-width="3"/><path d="M29 3q2-2 4 0l1 5 3 2-1 2 1 2-3 2-1 5q-2 2-4 0l-2-5 3-2v-4l-3-2z" fill="#c98b47" stroke="#503019" stroke-width="1.3"/><path d="M36 8l59 1 16 3-16 3-59 1-3-4z" fill="url(#armingBlade)" stroke="#17678c" stroke-width="1.3"/><path d="M40 11h54l12 1-12 1H40z" fill="#fff" opacity=".8"/><path d="M39 9.5h53" stroke="#fff" stroke-width=".8" opacity=".85"/><path d="M40 14.5h52" stroke="#286f8c" stroke-width=".8" opacity=".65"/></svg></div>
+      <div id="sword" aria-hidden="true"><svg viewBox="0 0 158 24"><defs><linearGradient id="armingBlade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".22" stop-color="#e4fbff"/><stop offset=".52" stop-color="#91d8eb"/><stop offset=".78" stop-color="#e8fbff"/><stop offset="1" stop-color="#579bb5"/></linearGradient></defs><circle cx="5" cy="12" r="3.5" fill="#d9b36f" stroke="#503019" stroke-width="1.3"/><path d="M9 12h18" stroke="#3b1d12" stroke-width="6"/><path d="M27 5v14" stroke="#c99653" stroke-width="3"/><path d="M29 3q2-2 4 0l1 5 3 2-1 2 1 2-3 2-1 5q-2 2-4 0l-2-5 3-2v-4l-3-2z" fill="#c98b47" stroke="#503019" stroke-width="1.3"/><path d="M36 8l96 1 20 3-20 3-96 1-3-4z" fill="url(#armingBlade)" stroke="#17678c" stroke-width="1.3"/><path d="M40 11h92l16 1-16 1H40z" fill="#fff" opacity=".8"/><path d="M39 9.5h91" stroke="#fff" stroke-width=".8" opacity=".85"/><path d="M40 14.5h90" stroke="#286f8c" stroke-width=".8" opacity=".65"/></svg></div>
     </div>
     <div id="touchControls" aria-label="Touch game controls"><div id="pad"><button data-dir="up" aria-label="Move up">▲</button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div></div>
-    <p>Move with <b>WASD</b> or arrow keys. Aim with your cursor (or drag on touch screens). Make a quick slashing motion with the arming sword to take out zombies.</p>
+    <p>Move with <b>WASD</b> or arrow keys. Aim with your cursor (or drag on touch screens). Make a quick slashing motion with the arming sword to take out zombies. Collect their gold, then buy the claymore from the shop at the bottom.</p>
   </main>
+  <aside id="shop" aria-label="Weapon shop"><span id="shop-label">⚔️ Claymore · Extra-long blade · 25 gold</span><button id="buyClaymore" type="button" aria-label="Buy the extra-long claymore for 25 gold">Buy Claymore · 25 🪙</button></aside>
 <script>
 (() => {
   const arena = document.querySelector('#arena');
@@ -61,14 +68,19 @@
   const playerMark = playerEl.querySelector('.player-mark');
   const swordEl = document.querySelector('#sword');
   const statusEl = document.querySelector('#status');
+  const shopLabel = document.querySelector('#shop-label');
+  const buyClaymoreButton = document.querySelector('#buyClaymore');
   const keys = new Set();
-  const swordLength = 112;
+  const normalSwordLength = 112;
+  const claymoreLength = 154;
   const bladeStart = 36;
   const slashAngularSpeed = 2.2;
   const maxZombies = 48;
+  const claymoreCost = 25;
+  let swordLength = normalSwordLength;
   let width = 0, height = 0;
   let player = { x: 0, y: 0, radius: 21 };
-  let zombies = [], score = 0, health = 100, lastTime = 0, spawnTimer = 0, facing = -Math.PI / 2, gameOver = false;
+  let zombies = [], goldDrops = [], score = 0, gold = 0, health = 100, lastTime = 0, spawnTimer = 0, facing = -Math.PI / 2, gameOver = false, hasClaymore = false;
   let swordAngle = -Math.PI / 2, swordVelocity = 0;
   let lastStatus = '';
 
@@ -90,6 +102,17 @@
   function getSwordAnchor() {
     return { x: player.x + Math.cos(swordAngle) * (player.radius - 3), y: player.y + Math.sin(swordAngle) * (player.radius - 3) };
   }
+  function updateShop() {
+    if (hasClaymore) {
+      shopLabel.textContent = '⚔️ Claymore equipped · Extra-long blade';
+      buyClaymoreButton.textContent = 'Equipped';
+      buyClaymoreButton.disabled = true;
+    } else {
+      shopLabel.textContent = `⚔️ Claymore · Extra-long blade · ${claymoreCost} gold`;
+      buyClaymoreButton.textContent = `Buy Claymore · ${claymoreCost} 🪙`;
+      buyClaymoreButton.disabled = gold < claymoreCost;
+    }
+  }
   function render() {
     setPosition(playerEl, player.x, player.y);
     playerMark.style.rotate = `${facing + Math.PI / 2}rad`;
@@ -102,8 +125,10 @@
       setPosition(z.el, z.x, z.y);
       z.arms.style.rotate = `${z.angle + Math.PI / 2}rad`;
     }
-    const text = `Score: ${score} · Health: ${Math.ceil(health)}${gameOver ? ' · Game over — press Restart game' : ''}`;
+    for (let i = 0; i < goldDrops.length; i++) setPosition(goldDrops[i].el, goldDrops[i].x, goldDrops[i].y);
+    const text = `Score: ${score} · Health: ${Math.ceil(health)} · Gold: ${gold}${gameOver ? ' · Game over — press Restart game' : ''}`;
     if (text !== lastStatus) { statusEl.textContent = text; lastStatus = text; }
+    updateShop();
   }
   function addZombie() {
     if (zombies.length >= maxZombies) return;
@@ -120,6 +145,25 @@
     const arms = el.firstElementChild;
     zombies.push({ x, y, angle: 0, radius: 21, speed: 34 + Math.random() * 14, el, arms });
     arena.appendChild(el);
+  }
+  function dropGold(x, y) {
+    const el = document.createElement('span');
+    el.className = 'gold-drop';
+    el.setAttribute('aria-hidden', 'true');
+    el.textContent = '1';
+    arena.appendChild(el);
+    goldDrops.push({ x, y, el });
+  }
+  function collectGold() {
+    for (let i = goldDrops.length - 1; i >= 0; i--) {
+      const drop = goldDrops[i];
+      const dx = player.x - drop.x, dy = player.y - drop.y;
+      if (dx * dx + dy * dy < (player.radius + 10) ** 2) {
+        gold++;
+        drop.el.remove();
+        goldDrops.splice(i, 1);
+      }
+    }
   }
   function pointSegmentDistance(px, py, ax, ay, bx, by) {
     const abx = bx - ax, aby = by - ay;
@@ -140,10 +184,19 @@
       const z = zombies[i];
       if (pointSegmentDistance(z.x, z.y, hitFromX, hitFromY, hitToX, hitToY) <= z.radius + 5) {
         score++;
+        dropGold(z.x, z.y);
         z.el.remove();
         zombies.splice(i, 1);
       }
     }
+  }
+  function buyClaymore() {
+    if (hasClaymore || gold < claymoreCost) return;
+    gold -= claymoreCost;
+    hasClaymore = true;
+    swordLength = claymoreLength;
+    swordEl.classList.add('claymore');
+    render();
   }
   function frame(now) {
     const dt = Math.min((now - lastTime) / 1000 || 0, .04);
@@ -169,6 +222,7 @@
         if (distance < player.radius + z.radius) health -= 20 * dt;
       }
       checkSwordHits();
+      collectGold();
       if (health <= 0) { health = 0; gameOver = true; keys.clear(); }
       render();
     }
@@ -176,7 +230,9 @@
   }
   function reset() {
     for (let i = 0; i < zombies.length; i++) zombies[i].el.remove();
-    zombies = []; score = 0; health = 100; spawnTimer = 0; gameOver = false;
+    for (let i = 0; i < goldDrops.length; i++) goldDrops[i].el.remove();
+    zombies = []; goldDrops = []; score = 0; gold = 0; health = 100; spawnTimer = 0; gameOver = false; hasClaymore = false; swordLength = normalSwordLength;
+    swordEl.classList.remove('claymore');
     player = { x: width / 2, y: height / 2, radius: 21 };
     swordAngle = facing; swordVelocity = 0; lastStatus = '';
     render();
@@ -195,6 +251,7 @@
     button.addEventListener('pointerdown', event => { event.preventDefault(); keys.add(key); button.setPointerCapture(event.pointerId); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => button.addEventListener(type, release));
   });
+  buyClaymoreButton.addEventListener('click', buyClaymore);
   document.querySelector('#restart').addEventListener('click', reset);
   window.addEventListener('resize', updateSize);
   window.addEventListener('pageshow', updateSize);

@@ -2,68 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#76d8ff">
-  <title>Zombies · Garden Defense</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zombie Sword Game</title>
   <style>
-    :root { color-scheme:light; --ink:#07375f; }
-    * { box-sizing:border-box; }
-    body { min-height:100vh; margin:0; padding:18px; color:var(--ink); font-family:"Trebuchet MS","Segoe UI",sans-serif; background:linear-gradient(180deg,#42b8f5,#b5f1ff 61%,#d9f9b1); }
-    .shell { width:min(1040px,100%); margin:auto; padding:16px; border:2px solid white; border-radius:30px; background:#ffffffbb; box-shadow:0 24px 70px #12628b55; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:4px 5px 14px; }
-    h1 { margin:0; font-size:clamp(1.45rem,4vw,2.4rem); }
-    button,.back { display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:10px 18px; border:2px solid white; border-radius:999px; color:var(--ink); font:700 1rem "Trebuchet MS","Segoe UI",sans-serif; text-decoration:none; cursor:pointer; background:linear-gradient(145deg,#fff,#b9f4ff,#caff87); box-shadow:0 5px 14px #17699433; }
-    button:hover,.back:hover { filter:brightness(1.04); }
-    button:focus-visible,.back:focus-visible { outline:3px solid #07375f; outline-offset:3px; }
-    #startButton { min-width:150px; font-size:1.1rem; }
-    .hud { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin:0 0 12px; }
-    .stat { min-width:104px; padding:8px 14px; border:1px solid white; border-radius:17px; text-align:center; background:#ffffffdd; }
-    .stat strong { display:block; font-size:1.1rem; }
-    .game-wrap { position:relative; overflow:hidden; border:3px solid white; border-radius:22px; background:#9be7bf; }
-    canvas { display:block; width:100%; height:min(66vh,620px); min-height:360px; }
-    .game-overlay { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:12px; padding:20px; text-align:center; background:#ddfaff65; }
-    .game-overlay[hidden] { display:none; }
-    .game-overlay p { margin:0; padding:8px 12px; border-radius:12px; background:#ffffffdd; font-weight:700; }
-    .game-overlay button { min-width:170px; min-height:54px; font-size:1.15rem; }
-    .help { padding:12px 5px 2px; text-align:center; }
-    @media(max-width:650px) { body{padding:8px}.shell{padding:10px}header{padding:3px 2px 12px}canvas{height:58vh;min-height:340px} }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font: 16px Arial, sans-serif; color: #111; background: #eee; }
+    main { max-width: 900px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    a, button { padding: 10px 14px; font: inherit; color: #111; }
+    #game { display: block; width: 100%; height: min(68vh, 560px); min-height: 320px; background: #d7e8c1; border: 2px solid #222; }
+    #status { margin: 10px 0; font-weight: bold; }
+    p { line-height: 1.5; }
   </style>
 </head>
 <body>
-  <main class="shell">
+  <main>
     <header>
-      <h1>🌿 Zombies: Garden Defense</h1>
-      <a class="back" href="index.html">← Main page</a>
-      <button id="startButton" type="button">Start game</button>
+      <h1>Zombie Sword Game</h1>
+      <a href="index.html">Back to main page</a>
+      <button id="start" type="button">Restart game</button>
     </header>
-    <section class="hud" aria-label="Game status">
-      <div class="stat">Score<strong id="score">0</strong></div>
-      <div class="stat">Garden health<strong id="health">100%</strong></div>
-      <button id="pauseButton" type="button">Pause</button>
-    </section>
-    <div class="game-wrap">
-      <canvas id="game" aria-label="Zombie survival game. Move with WASD or arrow keys; press Space to attack."></canvas>
-      <div class="game-overlay" id="gameOverlay">
-        <p id="overlayMessage">Defend the garden! Move with WASD or arrow keys.</p>
-        <button id="overlayStartButton" type="button">Start game</button>
-      </div>
-    </div>
-    <p class="help">Move: <strong>WASD</strong> or <strong>arrow keys</strong> · Attack: <strong>Space</strong></p>
+    <div id="status" aria-live="polite">Score: 0 · Health: 100</div>
+    <canvas id="game" aria-label="Top-down zombie game. Move with WASD or arrow keys. Attack with Space or click."></canvas>
+    <p>Move with <b>WASD</b> or the arrow keys. Slice nearby zombies with <b>Space</b> or click/tap the game. Avoid zombies to stay alive.</p>
   </main>
 <script>
 (() => {
   const canvas = document.querySelector('#game');
   const ctx = canvas.getContext('2d');
-  const startButton = document.querySelector('#startButton');
-  const overlayStartButton = document.querySelector('#overlayStartButton');
-  const gameOverlay = document.querySelector('#gameOverlay');
-  const overlayMessage = document.querySelector('#overlayMessage');
-  const pauseButton = document.querySelector('#pauseButton');
-  const scoreText = document.querySelector('#score');
-  const healthText = document.querySelector('#health');
+  const status = document.querySelector('#status');
+  const restartButton = document.querySelector('#start');
   const keys = new Set();
-  let width = 0, height = 0, score = 0, health = 100, running = false;
-  let player = {x:0,y:0}, zombies = [], last = 0, spawn = 0;
+  let width = 0, height = 0, player, zombies = [], score = 0, health = 100;
+  let lastTime = 0, spawnTimer = 0, attackTimer = 0, facing = 0, gameOver = false;
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -71,90 +43,141 @@
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    width = rect.width; height = rect.height;
-    if (!player.x) { player.x = width/2; player.y = height/2; }
+    width = rect.width;
+    height = rect.height;
+    if (!player) player = { x: width / 2, y: height / 2, radius: 13 };
+    player.x = Math.min(width - player.radius, Math.max(player.radius, player.x));
+    player.y = Math.min(height - player.radius, Math.max(player.radius, player.y));
     draw();
   }
+
+  function updateStatus() {
+    status.textContent = `Score: ${score} · Health: ${Math.ceil(health)}${gameOver ? ' · Game over — press Restart game' : ''}`;
+  }
+
+  function drawPerson(x, y, color, radius) {
+    ctx.fillStyle = '#0003';
+    ctx.beginPath(); ctx.ellipse(x, y + radius, radius + 3, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(x - 4, y - 2, 2, 0, Math.PI * 2); ctx.arc(x + 4, y - 2, 2, 0, Math.PI * 2); ctx.fill();
+  }
+
   function draw() {
-    if (!width || !height) return;
-    const sky = ctx.createLinearGradient(0,0,0,height);
-    sky.addColorStop(0,'#a6edcf'); sky.addColorStop(1,'#73d3ad');
-    ctx.fillStyle = sky; ctx.fillRect(0,0,width,height);
-    ctx.fillStyle='#ffffff55'; ctx.beginPath(); ctx.ellipse(width/2,height*.55,width*.4,Math.max(28,height*.12),-.12,0,Math.PI*2); ctx.fill();
-    for (let i=0;i<38;i++) {
-      const x=(i*127.7+31)%width, y=(i*83.3+17)%height;
-      ctx.fillStyle=i%2?'#ffffff88':'#fff08faa';
-      ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill();
+    if (!width || !height || !player) return;
+    ctx.fillStyle = '#c9dfb0';
+    ctx.fillRect(0, 0, width, height);
+    // Simple grass marks make the play area easy to see.
+    ctx.fillStyle = '#a8c98c';
+    for (let x = 20; x < width; x += 55) {
+      for (let y = 18; y < height; y += 49) {
+        ctx.fillRect((x + y) % width, y, 3, 3);
+      }
     }
-    zombies.forEach(z => {
-      ctx.fillStyle='#398c61'; ctx.beginPath(); ctx.arc(z.x,z.y,15,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle='white'; ctx.fillRect(z.x-5,z.y-4,3,3); ctx.fillRect(z.x+3,z.y-4,3,3);
-    });
-    ctx.fillStyle='#166d9a'; ctx.beginPath(); ctx.arc(player.x,player.y,15,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#f6d2a4'; ctx.beginPath(); ctx.arc(player.x+2,player.y-2,7,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle='#e7ffff'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(player.x+10,player.y); ctx.lineTo(player.x+31,player.y); ctx.stroke();
+    zombies.forEach(z => drawPerson(z.x, z.y, '#4b7f35', z.radius));
+    drawPerson(player.x, player.y, '#2866c7', player.radius);
+    // The sword points in the direction of the last movement or attack.
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.rotate(facing);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(30, 0); ctx.stroke();
+    ctx.strokeStyle = '#eee'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(29, 0); ctx.stroke();
+    ctx.restore();
+    if (attackTimer > 0) {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(player.x, player.y, 37, facing - 0.9, facing + 0.9); ctx.stroke();
+    }
+    if (gameOver) {
+      ctx.fillStyle = '#0009'; ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = 'white'; ctx.font = 'bold 30px Arial'; ctx.textAlign = 'center';
+      ctx.fillText('GAME OVER', width / 2, height / 2);
+    }
   }
-  function startGame() {
-    if (health <= 0) {
-      score=0; health=100; zombies=[]; spawn=0;
-      scoreText.textContent='0'; healthText.textContent='100%';
-      player={x:width/2,y:height/2};
-    }
-    gameOverlay.hidden=true;
-    running=true;
-    pauseButton.textContent='Pause';
-    last=performance.now();
-    draw();
-    requestAnimationFrame(loop);
-  }
-  function loop(now) {
-    if (!running) return;
-    const dt=Math.min((now-last)/1000,.04); last=now; spawn+=dt;
-    let dx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);
-    let dy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);
-    const length=Math.hypot(dx,dy)||1;
-    player.x=Math.max(15,Math.min(width-15,player.x+dx/length*220*dt));
-    player.y=Math.max(15,Math.min(height-15,player.y+dy/length*220*dt));
-    if (spawn>1.3) {
-      spawn=0; const side=Math.floor(Math.random()*4);
-      zombies.push({x:side===1?width+10:side===3?-10:Math.random()*width,y:side===0?-10:side===2?height+10:Math.random()*height});
-    }
-    zombies.forEach(z=>{
-      const x=player.x-z.x,y=player.y-z.y,d=Math.hypot(x,y)||1;
-      z.x+=x/d*45*dt; z.y+=y/d*45*dt;
-      if(d<25){health=Math.max(0,health-20*dt);healthText.textContent=Math.ceil(health)+'%';}
+
+  function attack() {
+    if (gameOver || attackTimer > 0) return;
+    attackTimer = 0.22;
+    zombies = zombies.filter(z => {
+      const dx = z.x - player.x, dy = z.y - player.y;
+      const distance = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const difference = Math.atan2(Math.sin(angle - facing), Math.cos(angle - facing));
+      if (distance < 55 && Math.abs(difference) < 1.25) {
+        score += 1;
+        return false;
+      }
+      return true;
     });
-    if (keys.has(' ')) {
-      zombies=zombies.filter(z=>{
-        if(Math.hypot(player.x-z.x,player.y-z.y)<58){score+=10;scoreText.textContent=score;return false;}
-        return true;
+    updateStatus();
+  }
+
+  function spawnZombie() {
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    if (side === 0) { x = Math.random() * width; y = -15; }
+    else if (side === 1) { x = width + 15; y = Math.random() * height; }
+    else if (side === 2) { x = Math.random() * width; y = height + 15; }
+    else { x = -15; y = Math.random() * height; }
+    zombies.push({ x, y, radius: 13, speed: 35 + Math.random() * 15 });
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - lastTime) / 1000 || 0, 0.04);
+    lastTime = now;
+    if (!gameOver) {
+      let dx = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
+      let dy = (keys.has('ArrowDown') || keys.has('s') ? 1 : 0) - (keys.has('ArrowUp') || keys.has('w') ? 1 : 0);
+      if (dx || dy) {
+        const length = Math.hypot(dx, dy);
+        dx /= length; dy /= length;
+        facing = Math.atan2(dy, dx);
+        player.x = Math.max(player.radius, Math.min(width - player.radius, player.x + dx * 190 * dt));
+        player.y = Math.max(player.radius, Math.min(height - player.radius, player.y + dy * 190 * dt));
+      }
+      spawnTimer += dt;
+      if (spawnTimer > 1.5) { spawnTimer = 0; spawnZombie(); }
+      zombies.forEach(z => {
+        const dx = player.x - z.x, dy = player.y - z.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        z.x += dx / distance * z.speed * dt;
+        z.y += dy / distance * z.speed * dt;
+        if (distance < player.radius + z.radius) health = Math.max(0, health - 25 * dt);
       });
-      keys.delete(' ');
-    }
-    if (health<=0) {
-      running=false; overlayMessage.textContent='Garden overrun! Press Start game to try again.';
-      overlayStartButton.textContent='Play again'; gameOverlay.hidden=false;
+      attackTimer = Math.max(0, attackTimer - dt);
+      if (health <= 0) gameOver = true;
+      updateStatus();
     }
     draw();
-    if (running) requestAnimationFrame(loop);
+    requestAnimationFrame(frame);
   }
-  startButton.addEventListener('click',startGame);
-  overlayStartButton.addEventListener('click',startGame);
-  pauseButton.addEventListener('click',()=>{
-    if (!running) return;
-    running=false; overlayMessage.textContent='Game paused. Press Start game to continue.';
-    overlayStartButton.textContent='Resume game'; gameOverlay.hidden=false;
-    pauseButton.textContent='Paused';
-  });
-  window.addEventListener('keydown',e=>{
-    const key=e.key.length===1?e.key.toLowerCase():e.key;
-    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+
+  function reset() {
+    score = 0; health = 100; zombies = []; spawnTimer = 0; attackTimer = 0; gameOver = false;
+    player = { x: width / 2, y: height / 2, radius: 13 };
+    updateStatus(); draw();
+  }
+
+  window.addEventListener('keydown', event => {
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(event.key)) event.preventDefault();
     keys.add(key);
+    if (event.key === ' ' && !event.repeat) attack();
   });
-  window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
-  window.addEventListener('resize',resize);
-  window.addEventListener('pageshow',resize);
+  window.addEventListener('keyup', event => keys.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key));
+  canvas.addEventListener('pointerdown', event => {
+    const rect = canvas.getBoundingClientRect();
+    facing = Math.atan2(event.clientY - rect.top - player.y, event.clientX - rect.left - player.x);
+    attack();
+  });
+  restartButton.addEventListener('click', reset);
+  window.addEventListener('resize', resize);
+  window.addEventListener('pageshow', resize);
   resize();
+  updateStatus();
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>

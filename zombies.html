@@ -16,18 +16,17 @@
     button:hover,a:hover { filter:brightness(1.05); transform:translateY(-1px); }
     button:focus-visible,a:focus-visible { outline:3px solid #07375f; outline-offset:3px; }
     #status { display:inline-block; margin:2px 0 12px; padding:9px 15px; border:1px solid #fff; border-radius:14px; color:#07375f; font-weight:900; background:#ffffffd9; box-shadow:0 3px 10px #12618b22; }
-    #arena { position:relative; width:100%; height:min(68vh,560px); min-height:320px; overflow:hidden; border:3px solid #fff; border-radius:22px; background-color:#8fdfa9; background-image:radial-gradient(ellipse at 18% 19%,#54c9e6 0 8%,#b4f3ff 8.3% 9%,transparent 9.3%),radial-gradient(ellipse at 18% 19%,#ffffff66 0 7%,transparent 7.5%),radial-gradient(ellipse at 75% 72%,#ffffff77 0 2%,transparent 2.5%),radial-gradient(#54bd79 1.5px,transparent 2px),linear-gradient(145deg,#a8edbd,#72d5a5 58%,#b6efb6); background-size:auto,auto,95px 83px,26px 26px,auto; box-shadow:0 10px 25px #12618b33,inset 0 0 0 2px #ffffff66; touch-action:manipulation; }
-    .entity { position:absolute; z-index:2; width:44px; height:44px; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 5px 5px #07375f55); }
+    #arena { position:relative; width:100%; height:min(68vh,560px); min-height:320px; overflow:hidden; border:3px solid #fff; border-radius:22px; background-color:#8fdfa9; background-image:radial-gradient(ellipse at 18% 19%,#54c9e6 0 8%,#b4f3ff 8.3% 9%,transparent 9.3%),radial-gradient(ellipse at 18% 19%,#ffffff66 0 7%,transparent 7.5%),radial-gradient(ellipse at 75% 72%,#ffffff77 0 2%,transparent 2.5%),radial-gradient(#54bd79 1.5px,transparent 2px),linear-gradient(145deg,#a8edbd,#72d5a5 58%,#b6efb6); background-size:auto,auto,95px 83px,26px 26px,auto; box-shadow:0 10px 25px #12618b33,inset 0 0 0 2px #ffffff66; touch-action:manipulation; cursor:crosshair; }
+    .entity { position:absolute; z-index:2; width:48px; height:48px; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 5px 5px #07375f55); }
     .entity svg { display:block; width:100%; height:100%; overflow:visible; }
     #player { z-index:3; }
     .zombie { z-index:2; }
-    #sword { position:absolute; z-index:5; width:55px; height:14px; left:0; top:0; transform-origin:8px 7px; pointer-events:none; filter:drop-shadow(0 3px 3px #07375f66); }
+    #sword { position:absolute; z-index:5; width:58px; height:18px; left:0; top:0; transform-origin:12px 9px; pointer-events:none; filter:drop-shadow(0 3px 3px #07375f66); transition:filter .08s; }
     #sword svg { width:100%; height:100%; overflow:visible; }
-    #slash { position:absolute; z-index:4; left:0; top:0; width:88px; height:88px; border:7px solid transparent; border-top-color:#fff; border-right-color:#fff; border-radius:50%; pointer-events:none; opacity:0; filter:drop-shadow(0 2px 5px #16b9e8); }
-    #slash.active { animation:slash .24s cubic-bezier(.15,.75,.3,1) both; }
-    @keyframes slash { 0% { opacity:0; transform:scale(.45) rotate(-35deg); } 35% { opacity:1; transform:scale(1.08) rotate(25deg); } 100% { opacity:0; transform:scale(1.18) rotate(75deg); } }
-    .hit-flash { animation:hit .22s ease-out; }
-    @keyframes hit { 0%{filter:brightness(2) drop-shadow(0 0 10px #fff)} 100%{filter:drop-shadow(0 5px 5px #07375f55)} }
+    #sword.swinging { filter:drop-shadow(0 0 7px #fff) drop-shadow(0 3px 4px #0788bd); }
+    #slash { position:absolute; z-index:4; left:0; top:0; width:92px; height:92px; border:7px solid transparent; border-top-color:#fff; border-right-color:#fff; border-radius:50%; pointer-events:none; opacity:0; filter:drop-shadow(0 2px 5px #16b9e8); }
+    #slash.active { animation:slash .25s cubic-bezier(.15,.75,.3,1) both; }
+    @keyframes slash { 0% { opacity:0; transform:rotate(var(--swing-angle)) scale(.42); } 30% { opacity:1; transform:rotate(var(--swing-angle)) scale(1.08); } 100% { opacity:0; transform:rotate(var(--swing-angle)) scale(1.18); } }
     #touchControls { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:14px; }
     #pad { display:grid; grid-template-columns:repeat(3,50px); grid-template-rows:repeat(2,44px); gap:5px; }
     #pad button { padding:4px; font-size:20px; touch-action:none; }
@@ -43,15 +42,16 @@
   <main>
     <header><h1>🌿 Zombies: Garden Defense</h1><a href="index.html">← Main page</a><button id="restart" type="button">Restart game</button></header>
     <div id="status" aria-live="polite">Score: 0 · Health: 100</div>
-    <div id="arena" role="application" aria-label="Zombie game arena. Move with WASD or arrow keys and attack with Space.">
+    <div id="arena" role="application" aria-label="Top-down zombie game arena. Move with WASD or arrow keys. Aim with the mouse and attack with Space or click.">
       <div id="player" class="entity" aria-label="Player"></div>
-      <div id="sword" aria-hidden="true"></div><div id="slash" aria-hidden="true"></div>
+      <div id="sword" aria-hidden="true"><svg viewBox="0 0 58 18"><defs><linearGradient id="blade" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e9ffff"/><stop offset="1" stop-color="#71cce8"/></linearGradient></defs><path d="M9 7h5v4H9l-3 3H4l2-5-2-5h2z" fill="#98652f" stroke="#fff" stroke-width=".8"/><path d="M13 9h39l5-3v6l-5-3H13z" fill="url(#blade)" stroke="#17678c" stroke-width="1"/><path d="M17 8h31" stroke="#fff" stroke-width="1.3" opacity=".9"/></svg></div>
+      <div id="slash" aria-hidden="true"></div>
     </div>
     <div id="touchControls" aria-label="Touch game controls">
       <div id="pad"><button data-dir="up" aria-label="Move up">▲</button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
       <button id="attack" type="button">⚔ Attack</button>
     </div>
-    <p>Move with <b>WASD</b> or arrow keys. Swing your sword with <b>Space</b> or click/tap the arena. On touch screens, use the arrows and Attack button. Avoid zombies to stay alive.</p>
+    <p>Move with <b>WASD</b> or arrow keys. Your player aims toward the cursor. Swing in that direction with <b>Space</b> or click/tap the arena. Touch screens: use the arrows and Attack button.</p>
   </main>
 <script>
 (() => {
@@ -61,70 +61,44 @@
   const slashEl = document.querySelector('#slash');
   const statusEl = document.querySelector('#status');
   const keys = new Set();
-  const playerSvg = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#b9f4ff"/><stop offset=".48" stop-color="#37b7e9"/><stop offset="1" stop-color="#0876b5"/></linearGradient><radialGradient id="skin" cx=".3" cy=".22"><stop stop-color="#fff5da"/><stop offset="1" stop-color="#e4a77b"/></radialGradient></defs><ellipse cx="24" cy="42" rx="13" ry="4" fill="#07547a" opacity=".24"/><path d="M15 31l-3 12h8l4-9 4 9h8l-4-15z" fill="#173b73" stroke="#fff" stroke-width="1.5"/><path d="M12 20q0-5 6-7l6-2 7 2q6 2 6 8l-2 11-11 4-11-5z" fill="url(#shirt)" stroke="#fff" stroke-width="2"/><path d="M18 22l6 3 6-3 3 10-9 4-9-4z" fill="#eaffff" opacity=".8"/><path d="M16 12q0-9 8-9t8 9v7q-2 7-8 7t-8-7z" fill="url(#skin)" stroke="#fff" stroke-width="1.5"/><path d="M15 13q0-11 9-11 10 0 10 12l-4-4-10 1-3 5z" fill="#ffd95e" stroke="#fff" stroke-width="1.5"/><circle cx="21" cy="16" r="1" fill="#07375f"/><circle cx="28" cy="16" r="1" fill="#07375f"/><path d="M21 21q3 2 6 0" fill="none" stroke="#9b534e" stroke-width="1.4" stroke-linecap="round"/><path d="M13 21l-5 7 5 3 5-7m17-3 5 6-5 4-5-7" fill="url(#skin)" stroke="#fff" stroke-width="1.5"/></svg>`;
-  const zombieSvg = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="zshirt" x2="0" y2="1"><stop stop-color="#e6ffbd"/><stop offset=".5" stop-color="#80d84d"/><stop offset="1" stop-color="#37864f"/></linearGradient><radialGradient id="zskin" cx=".3" cy=".2"><stop stop-color="#f3ffcf"/><stop offset="1" stop-color="#9ecb67"/></radialGradient></defs><ellipse cx="24" cy="42" rx="13" ry="4" fill="#07547a" opacity=".25"/><path d="M15 31l-3 12h8l4-9 4 9h8l-4-15z" fill="#465b69" stroke="#fff" stroke-width="1.5"/><path d="M12 20q0-5 6-7l6-2 7 2q6 2 6 8l-2 11-11 4-11-5z" fill="url(#zshirt)" stroke="#fff" stroke-width="2"/><path d="M16 20l5 4 4-3 4 4 5-5-2 11-8 5-10-5z" fill="#d4ff9b" opacity=".7"/><path d="M16 12q0-9 8-9t8 9v7q-2 7-8 7t-8-7z" fill="url(#zskin)" stroke="#fff" stroke-width="1.5"/><path d="M16 12q2-9 10-9t7 10l-5-3-7 3-4 5z" fill="#50a84d" stroke="#fff" stroke-width="1.5"/><circle cx="21" cy="16" r="2" fill="#fff"/><circle cx="29" cy="16" r="2" fill="#fff"/><circle cx="21" cy="16" r=".8" fill="#304c36"/><circle cx="29" cy="16" r=".8" fill="#304c36"/><path d="M20 22q4-3 8 0" fill="none" stroke="#536c45" stroke-width="1.5"/><path d="M13 21l-6 2 1 4 8-1m18-5 7 2-1 4-8-2" fill="url(#zskin)" stroke="#fff" stroke-width="1.5"/></svg>`;
-  let width = 0, height = 0;
-  let player = {x:0,y:0,radius:20};
-  let zombies = [], score = 0, health = 100, lastTime = 0, spawnTimer = 0, attackTimer = 0, facing = 0, gameOver = false;
-  let attackCooldown = 0, attackSerial = 0, nextZombieId = 0;
-  playerEl.innerHTML = playerSvg;
+  // Compact glossy sprites are drawn from directly overhead: head and shoulders, no side-facing body features.
+  const playerSvg = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="pcoat" x2="0" y2="1"><stop stop-color="#d9fbff"/><stop offset=".38" stop-color="#37b7e9"/><stop offset="1" stop-color="#0876b5"/></linearGradient><radialGradient id="phair" cx=".3" cy=".22"><stop stop-color="#fff0c7"/><stop offset="1" stop-color="#c98759"/></radialGradient></defs><ellipse cx="24" cy="27" rx="19" ry="17" fill="#07547a" opacity=".22"/><path d="M5 25Q8 14 19 13h10q11 1 14 12l-4 17H9z" fill="url(#pcoat)" stroke="#fff" stroke-width="2"/><path d="M10 26q3-8 12-9h7q8 1 10 9l-3 12H12z" fill="#b9f4ff" opacity=".58"/><ellipse cx="24" cy="16" rx="10" ry="11" fill="url(#phair)" stroke="#fff" stroke-width="1.6"/><path d="M14 15Q14 4 24 4t10 11q-3-4-7-4-6 0-13 4z" fill="#ffd95e" stroke="#fff" stroke-width="1.5"/><path d="M9 25q-4 2-4 7m34-7q4 2 4 7" fill="none" stroke="#e9ffff" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const zombieSvg = `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="zcoat" x2="0" y2="1"><stop stop-color="#eaffc8"/><stop offset=".45" stop-color="#80d84d"/><stop offset="1" stop-color="#37864f"/></linearGradient><radialGradient id="zhead" cx=".3" cy=".2"><stop stop-color="#f3ffcf"/><stop offset="1" stop-color="#8fbd60"/></radialGradient></defs><ellipse cx="24" cy="27" rx="19" ry="17" fill="#07547a" opacity=".22"/><path d="M5 25Q8 14 19 13h10q11 1 14 12l-4 17H9z" fill="url(#zcoat)" stroke="#fff" stroke-width="2"/><path d="M10 26q3-8 12-9h7q8 1 10 9l-3 12H12z" fill="#d9ffab" opacity=".55"/><ellipse cx="24" cy="16" rx="10" ry="11" fill="url(#zhead)" stroke="#fff" stroke-width="1.6"/><path d="M14 15Q14 4 24 4t10 11q-5-4-9-3-6 0-11 3z" fill="#499849" stroke="#fff" stroke-width="1.5"/><path d="M18 15q2-2 4 0m4 0q2-2 4 0" fill="none" stroke="#4b633e" stroke-width="1.5" stroke-linecap="round"/><path d="M9 25q-4 2-4 7m34-7q4 2 4 7" fill="none" stroke="#edffd8" stroke-width="3" stroke-linecap="round"/></svg>`;
+  let width=0,height=0;
+  let player={x:0,y:0,radius:20};
+  let zombies=[],score=0,health=100,lastTime=0,spawnTimer=0,attackTimer=0,facing=-Math.PI/2,gameOver=false;
+  let attackCooldown=0,nextZombieId=0,pointerInside=false;
+  playerEl.innerHTML=playerSvg;
 
-  function updateSize() {
-    const rect = arena.getBoundingClientRect(); width = rect.width; height = rect.height;
-    if (!player.x) { player.x = width/2; player.y = height/2; }
-    player.x = Math.max(player.radius, Math.min(width-player.radius, player.x));
-    player.y = Math.max(player.radius, Math.min(height-player.radius, player.y)); render();
-  }
-  function setPosition(el,x,y) { el.style.left=`${x}px`; el.style.top=`${y}px`; }
-  function render() {
+  function updateSize(){const rect=arena.getBoundingClientRect();width=rect.width;height=rect.height;if(!player.x){player.x=width/2;player.y=height/2;}player.x=Math.max(player.radius,Math.min(width-player.radius,player.x));player.y=Math.max(player.radius,Math.min(height-player.radius,player.y));render();}
+  function setPosition(el,x,y){el.style.left=`${x}px`;el.style.top=`${y}px`;}
+  function aimAt(clientX,clientY){const rect=arena.getBoundingClientRect();const dx=clientX-rect.left-player.x,dy=clientY-rect.top-player.y;if(Math.hypot(dx,dy)>3)facing=Math.atan2(dy,dx);render();}
+  function render(){
     setPosition(playerEl,player.x,player.y);
-    swordEl.style.left=`${player.x + Math.cos(facing)*13 - 7}px`;
-    swordEl.style.top=`${player.y + Math.sin(facing)*13 - 7}px`;
-    swordEl.style.transform=`rotate(${facing}rad) rotate(${attackTimer>0 ? Math.sin((attackTimer/.24)*Math.PI)*1.8 : 0}rad)`;
-    slashEl.style.left=`${player.x-44}px`; slashEl.style.top=`${player.y-44}px`;
-    slashEl.style.transform=`rotate(${facing*180/Math.PI-40}deg)`;
-    zombies.forEach(z=>{if(!z.el.isConnected)arena.appendChild(z.el);setPosition(z.el,z.x,z.y);});
+    // Sprite art faces up by default, so rotate it to follow the cursor's aim direction.
+    playerEl.style.rotate=`${facing+Math.PI/2}rad`;
+    swordEl.style.left=`${player.x-12}px`;swordEl.style.top=`${player.y-9}px`;
+    swordEl.style.transform=`rotate(${facing}rad) translateX(${attackTimer>0?10:0}px)`;
+    swordEl.classList.toggle('swinging',attackTimer>0);
+    slashEl.style.left=`${player.x-46}px`;slashEl.style.top=`${player.y-46}px`;
+    slashEl.style.setProperty('--swing-angle',`${facing*180/Math.PI-48}deg`);
+    zombies.forEach(z=>{if(!z.el.isConnected)arena.appendChild(z.el);setPosition(z.el,z.x,z.y);z.el.style.rotate=`${z.angle+Math.PI/2}rad`;});
     statusEl.textContent=`Score: ${score} · Health: ${Math.ceil(health)}${gameOver?' · Game over — press Restart game':''}`;
   }
-  function addZombie() {
-    const side=Math.floor(Math.random()*4); let x,y;
-    if(side===0){x=Math.random()*width;y=-24;} else if(side===1){x=width+24;y=Math.random()*height;} else if(side===2){x=Math.random()*width;y=height+24;} else{x=-24;y=Math.random()*height;}
-    const el=document.createElement('div'); el.className='entity zombie'; el.innerHTML=zombieSvg; el.setAttribute('aria-hidden','true');
-    zombies.push({id:nextZombieId++,x,y,radius:20,speed:34+Math.random()*14,el}); arena.appendChild(el);
-  }
-  function attack() {
-    if(gameOver||attackCooldown>0)return;
-    attackTimer=.24; attackCooldown=.34; attackSerial++;
-    slashEl.classList.remove('active'); void slashEl.offsetWidth; slashEl.classList.add('active');
-    zombies=zombies.filter(z=>{
-      const dx=z.x-player.x,dy=z.y-player.y,distance=Math.hypot(dx,dy),angle=Math.atan2(dy,dx);
-      const difference=Math.atan2(Math.sin(angle-facing),Math.cos(angle-facing));
-      if(distance<78&&Math.abs(difference)<1.12){score++;z.el.classList.add('hit-flash');z.el.remove();return false;}
-      return true;
-    });
-    render();
-  }
-  function frame(now) {
-    const dt=Math.min((now-lastTime)/1000||0,.04); lastTime=now;
-    if(!gameOver){
-      let dx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0);
-      let dy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);
-      if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;facing=Math.atan2(dy,dx);player.x=Math.max(player.radius,Math.min(width-player.radius,player.x+dx*190*dt));player.y=Math.max(player.radius,Math.min(height-player.radius,player.y+dy*190*dt));}
-      spawnTimer+=dt; if(spawnTimer>=1.5){spawnTimer=0;addZombie();}
-      zombies.forEach(z=>{const dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;z.x+=dx/d*z.speed*dt;z.y+=dy/d*z.speed*dt;if(d<player.radius+z.radius)health=Math.max(0,health-25*dt);});
-      attackTimer=Math.max(0,attackTimer-dt); attackCooldown=Math.max(0,attackCooldown-dt); if(health<=0)gameOver=true;
-    }
-    render(); requestAnimationFrame(frame);
-  }
+  function addZombie(){const side=Math.floor(Math.random()*4);let x,y;if(side===0){x=Math.random()*width;y=-24;}else if(side===1){x=width+24;y=Math.random()*height;}else if(side===2){x=Math.random()*width;y=height+24;}else{x=-24;y=Math.random()*height;}const el=document.createElement('div');el.className='entity zombie';el.innerHTML=zombieSvg;el.setAttribute('aria-hidden','true');zombies.push({id:nextZombieId++,x,y,angle:0,radius:20,speed:34+Math.random()*14,el});arena.appendChild(el);}
+  function attack(){if(gameOver||attackCooldown>0)return;attackTimer=.25;attackCooldown=.34;slashEl.classList.remove('active');void slashEl.offsetWidth;slashEl.classList.add('active');zombies=zombies.filter(z=>{const dx=z.x-player.x,dy=z.y-player.y,distance=Math.hypot(dx,dy),angle=Math.atan2(dy,dx),difference=Math.atan2(Math.sin(angle-facing),Math.cos(angle-facing));if(distance<78&&Math.abs(difference)<1.12){score++;z.el.remove();return false;}return true;});render();}
+  function frame(now){const dt=Math.min((now-lastTime)/1000||0,.04);lastTime=now;if(!gameOver){let dx=(keys.has('ArrowRight')||keys.has('d')?1:0)-(keys.has('ArrowLeft')||keys.has('a')?1:0),dy=(keys.has('ArrowDown')||keys.has('s')?1:0)-(keys.has('ArrowUp')||keys.has('w')?1:0);if(dx||dy){const len=Math.hypot(dx,dy);dx/=len;dy/=len;player.x=Math.max(player.radius,Math.min(width-player.radius,player.x+dx*190*dt));player.y=Math.max(player.radius,Math.min(height-player.radius,player.y+dy*190*dt));}spawnTimer+=dt;if(spawnTimer>=1.5){spawnTimer=0;addZombie();}zombies.forEach(z=>{const dx=player.x-z.x,dy=player.y-z.y,d=Math.hypot(dx,dy)||1;z.angle=Math.atan2(dy,dx);z.x+=dx/d*z.speed*dt;z.y+=dy/d*z.speed*dt;if(d<player.radius+z.radius)health=Math.max(0,health-25*dt);});attackTimer=Math.max(0,attackTimer-dt);attackCooldown=Math.max(0,attackCooldown-dt);if(health<=0)gameOver=true;}render();requestAnimationFrame(frame);}
   function reset(){zombies.forEach(z=>z.el.remove());zombies=[];score=0;health=100;spawnTimer=0;attackTimer=0;attackCooldown=0;gameOver=false;player={x:width/2,y:height/2,radius:20};render();}
   window.addEventListener('keydown',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key))event.preventDefault();keys.add(key);if(event.key===' '&&!event.repeat)attack();});
   window.addEventListener('keyup',event=>keys.delete(event.key.length===1?event.key.toLowerCase():event.key));
-  arena.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;const rect=arena.getBoundingClientRect();const dx=event.clientX-rect.left-player.x,dy=event.clientY-rect.top-player.y;if(Math.hypot(dx,dy)>8)facing=Math.atan2(dy,dx);attack();});
+  arena.addEventListener('pointermove',event=>{pointerInside=true;aimAt(event.clientX,event.clientY);});
+  arena.addEventListener('pointerleave',()=>{pointerInside=false;});
+  arena.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;aimAt(event.clientX,event.clientY);attack();});
   document.querySelector('#attack').addEventListener('click',attack);
-  document.querySelectorAll('[data-dir]').forEach(button=>{const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[button.dataset.dir];const release=()=>keys.delete(key);button.addEventListener('pointerdown',event=>{event.preventDefault();keys.add(key);button.setPointerCapture(event.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));});
+  document.querySelectorAll('[data-dir]').forEach(button=>{const key={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[button.dataset.dir],release=()=>keys.delete(key);button.addEventListener('pointerdown',event=>{event.preventDefault();keys.add(key);button.setPointerCapture(event.pointerId);});['pointerup','pointercancel','lostpointercapture'].forEach(type=>button.addEventListener(type,release));});
   document.querySelector('#restart').addEventListener('click',reset);
-  window.addEventListener('resize',updateSize); window.addEventListener('pageshow',updateSize);
-  updateSize(); requestAnimationFrame(frame);
+  window.addEventListener('resize',updateSize);window.addEventListener('pageshow',updateSize);
+  updateSize();requestAnimationFrame(frame);
 })();
 </script>
 </body>

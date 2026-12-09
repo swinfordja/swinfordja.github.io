@@ -27,12 +27,12 @@
     .zombie-arms::before, .zombie-arms::after { position: absolute; top: -20px; width: 7px; height: 25px; border: 1px solid #f4ffd8; border-radius: 999px; background: linear-gradient(90deg, #4c9445, #b5e875 55%, #5ca847); box-shadow: 0 2px 3px #245d3344; content: ""; transform-origin: center bottom; }
     .zombie-arms::before { left: 1.5px; transform: rotate(-9deg); } .zombie-arms::after { right: 1.5px; transform: rotate(9deg); }
     .gold-drop { position: absolute; z-index: 4; width: 18px; height: 18px; border: 2px solid #fff6ad; border-radius: 50%; color: #774600; background: radial-gradient(circle at 32% 28%, #fff7ad, #ffd33d 55%, #d88a00); box-shadow: 0 2px 5px #57360088, inset 0 0 0 1px #e8a800; font-size: 11px; font-weight: 900; line-height: 14px; text-align: center; pointer-events: none; transform: translate3d(-50%, -50%, 0); }
-    #sword { position: absolute; z-index: 5; width: 116px; height: 44px; left: 0; top: 0; transform-origin: 0 22px; pointer-events: none; filter: drop-shadow(0 2px 2px #07375f88); }
-    #sword::before { position: absolute; z-index: 1; top: 19px; left: 4px; width: 34px; height: 6px; border: 1px solid #503019; border-radius: 3px; background: linear-gradient(90deg, #3b1d12, #9b5b2a, #3b1d12); content: ""; }
-    #sword::after { position: absolute; top: 13px; left: 34px; width: calc(100% - 35px); height: 18px; border: 1px solid #17678c; background: linear-gradient(180deg, #fff, #e4fbff 22%, #91d8eb 52%, #e8fbff 78%, #579bb5); clip-path: polygon(0 20%, 82% 20%, 100% 50%, 82% 80%, 0 80%); content: ""; }
-    #sword.claymore { height: 44px; }
-    #sword.claymore::before { top: 18px; width: 37px; height: 8px; }
-    #sword.claymore::after { top: 10px; left: 37px; width: calc(100% - 38px); height: 24px; border-color: #344f69; background: linear-gradient(180deg, #fff8df, #dcecff 18%, #7c9fbd 50%, #e5f1ff 78%, #536f8c); clip-path: polygon(0 17%, 91% 17%, 100% 50%, 91% 83%, 0 83%); }
+    #sword { position: absolute; z-index: 5; width: 112px; height: 44px; left: 0; top: 0; transform-origin: 0 22px; pointer-events: none; filter: drop-shadow(0 3px 3px #07375faa); }
+    #sword svg { display: block; width: 100%; height: 44px; overflow: visible; }
+    #sword .claymore-art { display: none; }
+    #sword.claymore { width: 154px; }
+    #sword.claymore .arming-art { display: none; }
+    #sword.claymore .claymore-art { display: initial; }
     #touchControls { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
     #pad { display: grid; grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(2, 44px); gap: 5px; }
     #pad button { padding: 4px; font-size: 20px; touch-action: none; }
@@ -51,7 +51,54 @@
     <header><h1>🌿 Zombie Defense</h1><a href="index.html">← Main page</a><button id="restart" type="button">Restart game</button></header>
     <div id="status" aria-live="polite">Score: 0 · Health: 100 · Gold: 0</div>
     <div id="arena" role="application" aria-label="Top-down zombie game arena. Move with WASD or arrow keys. Aim with the mouse or touch and swing the sword into zombies.">
-      <div id="player" class="entity" aria-label="Player"><span class="player-mark"></span></div><div id="sword" aria-hidden="true"></div>
+      <div id="player" class="entity" aria-label="Player"><span class="player-mark"></span></div>
+      <div id="sword" aria-hidden="true">
+        <svg viewBox="0 0 154 44" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="armingBlade" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#faffff"/><stop offset=".18" stop-color="#bde9f4"/><stop offset=".48" stop-color="#eefcff"/><stop offset=".68" stop-color="#78b5cc"/><stop offset="1" stop-color="#315d72"/>
+            </linearGradient>
+            <linearGradient id="claymoreBlade" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#fffdf1"/><stop offset=".16" stop-color="#bcd8ee"/><stop offset=".42" stop-color="#f8fdff"/><stop offset=".62" stop-color="#718ea7"/><stop offset="1" stop-color="#2f4d66"/>
+            </linearGradient>
+            <linearGradient id="goldMetal" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#70451f"/><stop offset=".25" stop-color="#dcb66a"/><stop offset=".55" stop-color="#fff2b0"/><stop offset=".78" stop-color="#a77838"/><stop offset="1" stop-color="#503019"/>
+            </linearGradient>
+            <linearGradient id="brownLeather" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#24130d"/><stop offset=".45" stop-color="#9a5b32"/><stop offset=".72" stop-color="#d09657"/><stop offset="1" stop-color="#35180f"/>
+            </linearGradient>
+          </defs>
+          <g class="arming-art">
+            <circle cx="5" cy="22" r="4" fill="#d9b36f" stroke="#503019" stroke-width="1.5"/>
+            <path d="M8 22h23" stroke="url(#brownLeather)" stroke-width="8"/>
+            <path d="M11 18l17 8M11 26l17-8" stroke="#d6a86c" stroke-width="1.2" opacity=".9"/>
+            <path d="M29 14v16" stroke="#d8b469" stroke-width="4"/>
+            <path d="M27 13l-7-5m9 6 1-8m2 7 7-6m-12 25 3 7m-7-8-7 5m11-3 7 6" fill="none" stroke="#b48a43" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M31 18h38l37 4-37 4H31z" fill="url(#armingBlade)" stroke="#17678c" stroke-width="1.4"/>
+            <path d="M33 20h36l29 2H33z" fill="#fff" opacity=".82"/>
+            <path d="M35 17.5h52" stroke="#fff" stroke-width="1" opacity=".95"/>
+            <path d="M35 24.5h49" stroke="#2e7189" stroke-width="1" opacity=".72"/>
+            <path d="M31 22h8" stroke="#d3ad66" stroke-width="2"/>
+            <circle cx="101" cy="22" r="2.3" fill="#fff" stroke="#4e8093" stroke-width=".8"/>
+          </g>
+          <g class="claymore-art">
+            <circle cx="5" cy="22" r="4.5" fill="#d9b36f" stroke="#503019" stroke-width="1.5"/>
+            <path d="M9 22h24" stroke="url(#brownLeather)" stroke-width="9"/>
+            <path d="M12 17l18 10m-18 0 18-10" stroke="#c28e50" stroke-width="1.7"/>
+            <path d="M31 14v16" stroke="url(#goldMetal)" stroke-width="5"/>
+            <path d="M29 12l-8-7m10 9 2-10m2 9 8-8m-22 28 7 8m-3-10-8 7m13-5 9 7" fill="none" stroke="#b88a4d" stroke-width="3" stroke-linecap="round"/>
+            <path d="M34 11l8 11-8 11z" fill="#8b6a3d" stroke="#3e2a1c" stroke-width="1.4"/>
+            <circle cx="38" cy="22" r="3" fill="#dcb66a" stroke="#503019" stroke-width="1.2"/>
+            <path d="M41 14l13-5 91 3 9 10-9 10-91 3-13-5z" fill="url(#claymoreBlade)" stroke="#344f69" stroke-width="1.8"/>
+            <path d="M54 16l82-1 7 7-7 7-82-1 8-6z" fill="#fff" opacity=".48"/>
+            <path d="M54 22h98" stroke="#496783" stroke-width="1.4" opacity=".78"/>
+            <path d="M51 18l9 4-9 4" fill="none" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>
+            <path d="M56 13l65 3M56 31l65-3" stroke="#fff" stroke-width="1" opacity=".6"/>
+            <path d="M145 12l10 10-10 10" fill="#bcd8ee" stroke="#344f69" stroke-width="1.4"/>
+            <path d="M145 17l5 5-5 5" fill="#fff" opacity=".85"/>
+          </g>
+        </svg>
+      </div>
     </div>
     <div id="touchControls" aria-label="Touch game controls"><div id="pad"><button data-dir="up" aria-label="Move up">▲</button><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div></div>
     <p>Move with <b>WASD</b> or arrow keys. Aim with your cursor (or drag on touch screens). Make a quick slashing motion with your sword to take out zombies. Nearby gold coins quickly float toward you. Collect gold, then buy the claymore and increasingly powerful length upgrades from the shop.</p>

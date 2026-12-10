@@ -1,1 +1,714 @@
-PLACEHOLDER
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172033">
+<title>Dungeon Delver</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101827;
+  --panel:#1c2940;
+  --line:#354762;
+  --text:#eef4ff;
+  --muted:#aab9d0;
+  --gold:#ffd166;
+  --green:#80ed99;
+  --blue:#78c6ff;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  min-height:100vh;
+  padding:20px;
+  background:radial-gradient(circle at top,#263b5b,#101827 65%);
+  color:var(--text);
+  font-family:system-ui,Segoe UI,sans-serif;
+}
+.game { max-width:1050px; margin:auto }
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+h1 { margin:0; font-size:clamp(1.6rem,4vw,2.3rem) }
+.subtitle { color:var(--muted); margin-top:4px }
+.layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 270px;
+  gap:16px;
+  align-items:start;
+}
+.panel {
+  background:linear-gradient(145deg,#202e46,#182337);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px;
+  box-shadow:0 12px 35px #0004;
+}
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+  color:var(--muted);
+  font-weight:700;
+}
+#map {
+  display:grid;
+  grid-template-columns:repeat(17,minmax(0,1fr));
+  gap:3px;
+  width:min(100%,650px);
+  margin:auto;
+  aspect-ratio:17/13;
+}
+.tile {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  border-radius:5px;
+  font-size:clamp(10px,2.1vw,19px);
+  font-weight:900;
+  user-select:none;
+  aspect-ratio:1;
+}
+.wall { background:#53627a }
+.floor { background:#293b52; border:1px solid #3a506c }
+.hazard { background:#673c39; border:1px solid #a9574b }
+.stairs { background:#71572b; border:1px solid #c69a43; color:#ffe3a3 }
+.player { background:#256b9b; border:2px solid #9bdcff; color:white }
+.monster { background:#873e50; border:2px solid #ff9aa9; color:white }
+.boss { background:#713a8d; border:2px solid #e0a7ff; color:white }
+.legend {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:12px;
+  color:var(--muted);
+  font-size:.85rem;
+}
+.legend span { display:flex; align-items:center; gap:5px }
+.swatch { width:13px; height:13px; border-radius:3px; display:inline-block }
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:10px 0 14px;
+}
+.stat {
+  background:#111c2d;
+  padding:9px;
+  border-radius:9px;
+  color:var(--muted);
+  font-size:.82rem;
+}
+.stat strong {
+  display:block;
+  color:var(--text);
+  font-size:1.05rem;
+  margin-top:2px;
+}
+h2 { margin:0 0 10px; font-size:1.05rem }
+.controls {
+  display:grid;
+  grid-template-columns:repeat(3,52px);
+  gap:6px;
+  justify-content:center;
+  margin:12px 0;
+}
+button {
+  border:1px solid #526783;
+  background:#2c405d;
+  color:var(--text);
+  border-radius:9px;
+  padding:10px 12px;
+  font:inherit;
+  font-weight:750;
+  cursor:pointer;
+}
+button:hover { filter:brightness(1.18) }
+button:focus-visible { outline:3px solid var(--gold); outline-offset:2px }
+button:disabled { opacity:.4; cursor:not-allowed }
+.controls button { min-height:44px; font-size:1.1rem }
+.wide { width:100%; margin-top:7px; text-align:left }
+.small-note { color:var(--muted); font-size:.85rem; line-height:1.45 }
+#message {
+  min-height:74px;
+  padding:10px;
+  border-radius:10px;
+  background:#111c2d;
+  color:#dbe8fa;
+  line-height:1.4;
+  font-size:.9rem;
+}
+#shopStatus { min-height:20px; color:var(--gold); font-size:.85rem; margin-top:7px }
+.bar { height:9px; background:#0d1726; border-radius:99px; overflow:hidden; margin-top:5px }
+.fill { height:100%; background:var(--green); width:100%; transition:width .2s }
+.mana { background:var(--blue) }
+
+@media(max-width:760px) {
+  body { padding:12px }
+  .layout { grid-template-columns:1fr }
+  .side { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+}
+@media(max-width:480px) {
+  .side { grid-template-columns:1fr }
+  .panel { padding:11px }
+  #map { gap:2px }
+}
+</style>
+</head>
+
+<body>
+<div class="game">
+  <header>
+    <div>
+      <h1>⚔️ Dungeon Delver</h1>
+      <div class="subtitle">A turn-based dungeon adventure</div>
+    </div>
+    <button id="newRun">New Run</button>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="topbar">
+        <span id="floorLabel">Floor 1</span>
+        <span id="floorType">Explore the dungeon</span>
+        <span id="turnLabel">Turn 1</span>
+      </div>
+
+      <div id="map" role="img" aria-label="Dungeon grid"></div>
+
+      <div class="legend">
+        <span><i class="swatch" style="background:#256b9b"></i>You</span>
+        <span><i class="swatch" style="background:#873e50"></i>Monster</span>
+        <span><i class="swatch" style="background:#53627a"></i>Wall</span>
+        <span><i class="swatch" style="background:#673c39"></i>Hazard</span>
+        <span>🪜 Stairs</span>
+      </div>
+
+      <p class="small-note">
+        Move with <b>WASD</b> or the arrow keys.
+        Walk into a monster to attack it.
+        Every move or attack gives the monsters their turn.
+      </p>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <h2>Adventurer</h2>
+
+        <div class="stats">
+          <div class="stat">
+            Health
+            <strong id="hpText">30 / 30</strong>
+            <div class="bar"><div id="hpBar" class="fill"></div></div>
+          </div>
+
+          <div class="stat">
+            Mana
+            <strong id="manaText">8 / 8</strong>
+            <div class="bar"><div id="manaBar" class="fill mana"></div></div>
+          </div>
+
+          <div class="stat">Gold<strong id="goldText">0</strong></div>
+          <div class="stat">Attack<strong id="atkText">5</strong></div>
+        </div>
+
+        <h2>Actions</h2>
+
+        <div class="controls">
+          <span></span>
+          <button data-move="0,-1" aria-label="Move up">↑</button>
+          <span></span>
+
+          <button data-move="-1,0" aria-label="Move left">←</button>
+          <button id="wait">•</button>
+          <button data-move="1,0" aria-label="Move right">→</button>
+
+          <span></span>
+          <button data-move="0,1" aria-label="Move down">↓</button>
+          <span></span>
+        </div>
+
+        <button id="fireball" class="wide">🔥 Fireball (3 mana)</button>
+        <p class="small-note">
+          Fireball hits the nearest monster within 4 tiles in a straight line.
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>Floor Shop</h2>
+        <p class="small-note">
+          Spend gold between battles. Purchases last for the whole run.
+        </p>
+
+        <button class="wide" id="buyHealth">❤️ Restore 12 health — 8 gold</button>
+        <button class="wide" id="buyAttack">⚔️ +1 attack — 18 gold</button>
+        <button class="wide" id="buyMana">🔷 Restore 4 mana — 7 gold</button>
+        <button class="wide" id="buySpell">✨ Learn Spark — 25 gold</button>
+
+        <div id="shopStatus" aria-live="polite"></div>
+
+        <h2 style="margin-top:14px">Adventure Log</h2>
+        <div id="message" aria-live="polite">
+          Your adventure begins. Find the stairs and descend!
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const W=17,H=13;
+  const $=id=>document.getElementById(id);
+
+  let map=[];
+  let player;
+  let monsters=[];
+  let floor=1;
+  let turn=1;
+  let hp=30,maxHp=30;
+  let mana=8,maxMana=8;
+  let gold=0;
+  let attack=5;
+  let hasSpark=false;
+  let gameOver=false;
+  let stairs=null;
+
+  const dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+  const rand=n=>Math.floor(Math.random()*n);
+  const key=(x,y)=>x+","+y;
+  const inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+  const say=t=>{$("message").textContent=t};
+
+  function carveMaze() {
+    map=Array.from({length:H},()=>Array(W).fill("#"));
+    const stack=[[1,1]];
+    map[1][1]=".";
+
+    while(stack.length) {
+      const [x,y]=stack[stack.length-1];
+
+      const options=dirs.map(([dx,dy])=>[
+        x+dx*2,y+dy*2,dx,dy
+      ]).filter(([nx,ny])=>
+        nx>0&&ny>0&&nx<W-1&&ny<H-1&&map[ny][nx]==="#"
+      );
+
+      if(!options.length) {
+        stack.pop();
+        continue;
+      }
+
+      const [nx,ny,dx,dy]=options[rand(options.length)];
+      map[y+dy][x+dx]=".";
+      map[ny][nx]=".";
+      stack.push([nx,ny]);
+    }
+
+    for(let i=0;i<9;i++) {
+      const x=1+rand(W-2);
+      const y=1+rand(H-2);
+
+      if(map[y][x]==="#"&&dirs.filter(([dx,dy])=>
+        inside(x+dx,y+dy)&&map[y+dy][x+dx]==="."
+      ).length>=2) {
+        map[y][x]=".";
+      }
+    }
+  }
+
+  function distancesFromStart() {
+    const dist=new Map([[key(1,1),0]]);
+    const q=[[1,1]];
+
+    for(let i=0;i<q.length;i++) {
+      const [x,y]=q[i];
+
+      for(const [dx,dy] of dirs) {
+        const nx=x+dx;
+        const ny=y+dy;
+        const k=key(nx,ny);
+
+        if(inside(nx,ny)&&map[ny][nx]!=="#"&&!dist.has(k)) {
+          dist.set(k,dist.get(key(x,y))+1);
+          q.push([nx,ny]);
+        }
+      }
+    }
+
+    return dist;
+  }
+
+  function generateFloor() {
+    carveMaze();
+    player={x:1,y:1};
+    monsters=[];
+    turn=1;
+    gameOver=false;
+
+    const dist=distancesFromStart();
+
+    const candidates=[...dist.entries()]
+      .filter(([k,d])=>d>12)
+      .sort((a,b)=>b[1]-a[1]);
+
+    const stairKey=
+      candidates[Math.min(
+        candidates.length-1,
+        Math.floor(candidates.length*.12)
+      )]?.[0]||
+      candidates[0]?.[0]||
+      key(W-2,H-2);
+
+    const [sx,sy]=stairKey.split(",").map(Number);
+    stairs={x:sx,y:sy};
+
+    const reserved=new Set([key(1,1),key(sx,sy)]);
+
+    const floorCells=[...dist.keys()]
+      .filter(k=>!reserved.has(k));
+
+    const hazardCount=3+Math.min(5,Math.floor(floor/3));
+
+    for(let i=0;i<hazardCount&&floorCells.length;i++) {
+      const idx=rand(floorCells.length);
+      const k=floorCells.splice(idx,1)[0];
+      const [x,y]=k.split(",").map(Number);
+      map[y][x]="^";
+    }
+
+    const bossFloor=floor%10===0;
+    const miniFloor=floor%5===0&&!bossFloor;
+    const count=Math.min(4+Math.floor(floor/2),12);
+
+    const spawn=[...dist.entries()]
+      .filter(([k,d])=>d>5&&!reserved.has(k))
+      .map(([k])=>k)
+      .sort(()=>Math.random()-.5);
+
+    const total=bossFloor?1:miniFloor?1:count;
+
+    for(let i=0;i<total&&spawn.length;i++) {
+      const [x,y]=spawn.pop().split(",").map(Number);
+      const boss=bossFloor||miniFloor;
+
+      monsters.push({
+        x,y,
+        hp:boss?(bossFloor?42:24)+floor*2:8+floor*2,
+        maxHp:boss?(bossFloor?42:24)+floor*2:8+floor*2,
+        atk:boss?(bossFloor?7:5)+Math.floor(floor/4):2+Math.floor(floor/4),
+        boss,
+        name:bossFloor?"Dungeon Lord":miniFloor?"Floor Guardian":"Goblin"
+      });
+    }
+
+    $("floorLabel").textContent="Floor "+floor;
+    $("floorType").textContent=
+      bossFloor?"BOSS FLOOR":
+      miniFloor?"MINI-BOSS FLOOR":
+      "Explore the dungeon";
+
+    $("shopStatus").textContent="";
+
+    say(
+      bossFloor?"A powerful boss guards this floor!":
+      miniFloor?"A mini-boss blocks your path!":
+      "Find the staircase. Watch out for hazards!"
+    );
+
+    render();
+  }
+
+  function render() {
+    $("map").innerHTML="";
+
+    for(let y=0;y<H;y++) {
+      for(let x=0;x<W;x++) {
+        const el=document.createElement("div");
+
+        el.className="tile "+
+          (map[y][x]==="#"?"wall":
+          map[y][x]==="^"?"hazard":"floor");
+
+        let icon="";
+        const m=monsters.find(m=>m.x===x&&m.y===y);
+
+        if(player.x===x&&player.y===y) {
+          el.className="tile player";
+          icon="☺";
+        } else if(m) {
+          el.className="tile "+(m.boss?"boss":"monster");
+          icon=m.boss?"♛":"👾";
+        } else if(stairs.x===x&&stairs.y===y) {
+          el.className="tile stairs";
+          icon="🪜";
+        } else if(map[y][x]==="^") {
+          icon="▲";
+        }
+
+        el.textContent=icon;
+        $("map").appendChild(el);
+      }
+    }
+
+    $("hpText").textContent=hp+" / "+maxHp;
+    $("manaText").textContent=mana+" / "+maxMana;
+    $("goldText").textContent=gold;
+    $("atkText").textContent=attack;
+
+    $("hpBar").style.width=(100*hp/maxHp)+"%";
+    $("manaBar").style.width=(100*mana/maxMana)+"%";
+
+    $("turnLabel").textContent="Turn "+turn;
+
+    $("fireball").disabled=gameOver||mana<3||!hasSpark;
+    $("fireball").textContent=hasSpark
+      ?"✨ Spark (3 mana)"
+      :"🔥 Fireball (locked — learn in shop)";
+  }
+
+  function endTurn() {
+    if(gameOver)return;
+
+    for(const m of [...monsters]) {
+      if(gameOver)break;
+
+      const dx=player.x-m.x;
+      const dy=player.y-m.y;
+      const manhattan=Math.abs(dx)+Math.abs(dy);
+
+      if(manhattan===1) {
+        hp-=m.atk;
+        say(m.name+" hits you for "+m.atk+" damage!");
+      } else {
+        const choices=dirs.map(([a,b])=>[m.x+a,m.y+b])
+          .filter(([x,y])=>
+            inside(x,y)&&
+            map[y][x]!=="#"&&
+            !(stairs.x===x&&stairs.y===y)&&
+            !(player.x===x&&player.y===y)&&
+            !monsters.some(o=>o!==m&&o.x===x&&o.y===y)
+          );
+
+        choices.sort((a,b)=>
+          (Math.abs(a[0]-player.x)+Math.abs(a[1]-player.y))-
+          (Math.abs(b[0]-player.x)+Math.abs(b[1]-player.y))
+        );
+
+        if(manhattan<8&&choices.length&&Math.random()<.8) {
+          m.x=choices[0][0];
+          m.y=choices[0][1];
+        }
+      }
+    }
+
+    turn++;
+
+    if(hp<=0) {
+      hp=0;
+      gameOver=true;
+      say("You were defeated on floor "+floor+". Start a new run to try again.");
+    }
+
+    render();
+  }
+
+  function act(dx,dy) {
+    if(gameOver)return;
+
+    const x=player.x+dx;
+    const y=player.y+dy;
+
+    if(!inside(x,y)||map[y][x]==="#") {
+      say("A stone wall blocks your way.");
+      return;
+    }
+
+    const enemy=monsters.find(m=>m.x===x&&m.y===y);
+
+    if(enemy) {
+      enemy.hp-=attack;
+
+      if(enemy.hp<=0) {
+        monsters=monsters.filter(m=>m!==enemy);
+        const loot=enemy.boss
+          ?18+floor*2
+          :4+rand(5)+Math.floor(floor/3);
+
+        gold+=loot;
+        say("You defeated the "+enemy.name+" and found "+loot+" gold!");
+      } else {
+        say("You hit the "+enemy.name+" for "+attack+
+          " damage. ("+enemy.hp+" HP left)");
+      }
+
+      endTurn();
+      return;
+    }
+
+    player.x=x;
+    player.y=y;
+
+    if(map[y][x]==="^") {
+      const dmg=4+Math.floor(floor/4);
+      hp-=dmg;
+      say("A dungeon trap hits you for "+dmg+" damage!");
+    } else if(x===stairs.x&&y===stairs.y) {
+      if(monsters.length) {
+        say("The staircase is sealed while monsters remain!");
+      } else {
+        floor++;
+        hp=Math.min(maxHp,hp+5);
+        mana=Math.min(maxMana,mana+2);
+        generateFloor();
+        return;
+      }
+    } else {
+      say("You move through the dungeon.");
+    }
+
+    endTurn();
+  }
+
+  function castSpark() {
+    if(gameOver||!hasSpark||mana<3)return;
+
+    const targets=monsters.filter(m=>
+      (m.x===player.x||m.y===player.y)&&
+      Math.abs(m.x-player.x)+Math.abs(m.y-player.y)<=4
+    );
+
+    targets.sort((a,b)=>
+      (Math.abs(a.x-player.x)+Math.abs(a.y-player.y))-
+      (Math.abs(b.x-player.x)+Math.abs(b.y-player.y))
+    );
+
+    if(!targets.length) {
+      say("No monster is in a straight line within range.");
+      return;
+    }
+
+    mana-=3;
+    const m=targets[0];
+    const dmg=attack+7+Math.floor(floor/3);
+    m.hp-=dmg;
+
+    if(m.hp<=0) {
+      monsters=monsters.filter(o=>o!==m);
+      const loot=m.boss?18+floor*2:4+rand(5);
+      gold+=loot;
+      say("Spark defeats the "+m.name+"! You collect "+loot+" gold.");
+    } else {
+      say("Spark hits "+m.name+" for "+dmg+" damage!");
+    }
+
+    endTurn();
+  }
+
+  function buy(cost,fn,success) {
+    if(gameOver)return;
+
+    if(gold<cost) {
+      $("shopStatus").textContent="Not enough gold.";
+      return;
+    }
+
+    gold-=cost;
+    fn();
+    $("shopStatus").textContent=success;
+    render();
+  }
+
+  $("buyHealth").onclick=()=>buy(
+    8,
+    ()=>hp=Math.min(maxHp,hp+12),
+    "Restored up to 12 health."
+  );
+
+  $("buyAttack").onclick=()=>buy(
+    18,
+    ()=>attack++,
+    "Attack increased by 1."
+  );
+
+  $("buyMana").onclick=()=>buy(
+    7,
+    ()=>mana=Math.min(maxMana,mana+4),
+    "Restored up to 4 mana."
+  );
+
+  $("buySpell").onclick=()=>{
+    if(hasSpark) {
+      $("shopStatus").textContent="You already know Spark.";
+      return;
+    }
+
+    buy(25,()=>hasSpark=true,"You learned Spark!");
+  };
+
+  $("fireball").onclick=castSpark;
+
+  $("wait").onclick=()=>{
+    say("You wait and watch the dungeon.");
+    endTurn();
+  };
+
+  document.querySelectorAll("[data-move]").forEach(b=>{
+    b.onclick=()=>{
+      const [x,y]=b.dataset.move.split(",").map(Number);
+      act(x,y);
+    };
+  });
+
+  document.addEventListener("keydown",e=>{
+    const k=e.key.toLowerCase();
+
+    const moves={
+      arrowup:[0,-1],
+      w:[0,-1],
+      arrowdown:[0,1],
+      s:[0,1],
+      arrowleft:[-1,0],
+      a:[-1,0],
+      arrowright:[1,0],
+      d:[1,0]
+    };
+
+    if(moves[k]) {
+      e.preventDefault();
+      act(...moves[k]);
+    } else if(k===" ") {
+      e.preventDefault();
+      $("wait").click();
+    }
+  });
+
+  $("newRun").onclick=()=>{
+    floor=1;
+    turn=1;
+    hp=maxHp=30;
+    mana=maxMana=8;
+    gold=0;
+    attack=5;
+    hasSpark=false;
+    generateFloor();
+  };
+
+  generateFloor();
+})();
+</script>
+</body>
+</html>
+

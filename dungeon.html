@@ -168,13 +168,29 @@ button:disabled { opacity:.4; cursor:not-allowed }
 
 <body>
 <div class="game">
-  <header>
-    <div>
-      <h1>⚔️ Dungeon Delver</h1>
-      <div class="subtitle">A turn-based dungeon adventure</div>
-    </div>
+ <header>
+  <div>
+    <h1>⚔️ Dungeon Delver</h1>
+    <div class="subtitle">A turn-based dungeon adventure</div>
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a href="index.html" style="
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px 16px;
+      border:1px solid #526783;
+      border-radius:9px;
+      background:#2c405d;
+      color:#eef4ff;
+      font-weight:750;
+      text-decoration:none;
+    ">🏠 Home</a>
+
     <button id="newRun">New Run</button>
-  </header>
+  </div>
+</header>
 
   <div class="layout">
     <section class="panel">

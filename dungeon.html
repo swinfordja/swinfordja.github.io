@@ -27,7 +27,7 @@ body {
   color:var(--text);
   font-family:system-ui,Segoe UI,sans-serif;
 }
-.game { max-width:1050px; margin:auto }
+.game { max-width:1300px; margin:auto }
 header {
   display:flex;
   justify-content:space-between;
@@ -62,11 +62,11 @@ h1 { margin:0; font-size:clamp(1.6rem,4vw,2.3rem) }
 }
 #map {
   display:grid;
-  grid-template-columns:repeat(17,minmax(0,1fr));
+  grid-template-columns:repeat(25,minmax(0,1fr));
   gap:3px;
-  width:min(100%,650px);
+  width:min(100%,850px);
   margin:auto;
-  aspect-ratio:17/13;
+  aspect-ratio:25/19;
 }
 .tile {
   display:flex;
@@ -286,7 +286,7 @@ button:disabled { opacity:.4; cursor:not-allowed }
 (() => {
   "use strict";
 
-  const W=17,H=13;
+  const W=25,H=19;
   const $=id=>document.getElementById(id);
 
   let map=[];
@@ -308,42 +308,36 @@ button:disabled { opacity:.4; cursor:not-allowed }
   const inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
   const say=t=>{$("message").textContent=t};
 
-  function carveMaze() {
-    map=Array.from({length:H},()=>Array(W).fill("#"));
-    const stack=[[1,1]];
-    map[1][1]=".";
+ function carveMaze() {
+  // Start with a completely open dungeon.
+  map=Array.from({length:H},(_,y)=>
+    Array.from({length:W},(_,x)=>
+      x===0||y===0||x===W-1||y===H-1 ? "#" : "."
+    )
+  );
 
-    while(stack.length) {
-      const [x,y]=stack[stack.length-1];
+  // Add scattered wall clusters instead of a tight maze.
+  for(let i=0;i<22;i++) {
+    const startX=4+rand(W-8);
+    const startY=2+rand(H-4);
+    const horizontal=Math.random()<0.5;
+    const length=1+rand(3);
 
-      const options=dirs.map(([dx,dy])=>[
-        x+dx*2,y+dy*2,dx,dy
-      ]).filter(([nx,ny])=>
-        nx>0&&ny>0&&nx<W-1&&ny<H-1&&map[ny][nx]==="#"
-      );
+    for(let j=0;j<length;j++) {
+      const x=startX+(horizontal?j:0);
+      const y=startY+(horizontal?0:j);
 
-      if(!options.length) {
-        stack.pop();
-        continue;
-      }
-
-      const [nx,ny,dx,dy]=options[rand(options.length)];
-      map[y+dy][x+dx]=".";
-      map[ny][nx]=".";
-      stack.push([nx,ny]);
-    }
-
-    for(let i=0;i<9;i++) {
-      const x=1+rand(W-2);
-      const y=1+rand(H-2);
-
-      if(map[y][x]==="#"&&dirs.filter(([dx,dy])=>
-        inside(x+dx,y+dy)&&map[y+dy][x+dx]==="."
-      ).length>=2) {
-        map[y][x]=".";
+      if(
+        x>3&&
+        y>3&&
+        x<W-1&&
+        y<H-1
+      ) {
+        map[y][x]="#";
       }
     }
   }
+}
 
   function distancesFromStart() {
     const dist=new Map([[key(1,1),0]]);
@@ -581,16 +575,14 @@ button:disabled { opacity:.4; cursor:not-allowed }
       const dmg=4+Math.floor(floor/4);
       hp-=dmg;
       say("A dungeon trap hits you for "+dmg+" damage!");
-    } else if(x===stairs.x&&y===stairs.y) {
-      if(monsters.length) {
-        say("The staircase is sealed while monsters remain!");
-      } else {
-        floor++;
-        hp=Math.min(maxHp,hp+5);
-        mana=Math.min(maxMana,mana+2);
-        generateFloor();
-        return;
-      }
+   } else if(x===stairs.x&&y===stairs.y) {
+  floor++;
+  hp=Math.min(maxHp,hp+5);
+  mana=Math.min(maxMana,mana+2);
+
+  generateFloor();
+  return;
+}
     } else {
       say("You move through the dungeon.");
     }
